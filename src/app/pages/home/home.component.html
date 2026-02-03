@@ -1,0 +1,245 @@
+@if(bannerImages && categories && advertisements && brands && products) {
+<div class="home">
+  <section
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="slider"
+  >
+    <ngb-carousel
+      #carousel
+      [interval]="4000"
+      [pauseOnHover]="pauseOnHover"
+      [pauseOnFocus]="pauseOnFocus"
+      (slide)="onSlide($event)"
+    >
+      @for (img of bannerImages; track $index; let i = $index) {
+      <ng-template ngbSlide>
+        <a>
+          <div class="picsum-img-wrapper">
+            <img [src]="img.image" [alt]="img.id + 'Banner'" />
+          </div>
+        </a>
+      </ng-template>
+      }@empty {
+      <ng-template ngbSlide>
+        <a>
+          <div class="picsum-img-wrapper text-center">
+            <img
+              class="default-banner"
+              src="assets/images/coming-soon.png"
+              alt="default-banner"
+            />
+          </div>
+        </a>
+      </ng-template>
+      }
+    </ngb-carousel>
+  </section>
+  <section class="categories mt-5">
+    <div
+      data-aos="fade-left"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="row"
+    >
+      <div class="col-12 mb-3">
+        <h3>Categories</h3>
+      </div>
+    </div>
+    <div
+      data-aos="fade-right"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="row"
+    >
+      @if(categories.length > 0) {
+      <owl-carousel-o [options]="customOptions">
+        @for (category of categories; track $index) {
+        <ng-template carouselSlide [id]="category.id.toString()">
+          <a
+            [routerLink]="['/products-category']"
+            [queryParams]="{ categoryIds: category.id }"
+          >
+            <mat-card class="owl-card" appearance="outlined">
+              <div class="img-container">
+                <img
+                  mat-card-image
+                  [src]="category.image"
+                  [alt]="category.name"
+                />
+              </div>
+              <mat-card-content class="p-0">
+                <p class="text-center py-3">
+                  {{ category.name }}
+                </p>
+              </mat-card-content>
+            </mat-card>
+          </a>
+        </ng-template>
+        }
+      </owl-carousel-o>
+      }@else {
+      <div class="text-center">
+        <img
+          class="section-coming-soon"
+          src="assets/images/coming-soon2.png"
+          alt="coming-soon"
+        />
+      </div>
+      }
+    </div>
+  </section>
+  <section class="ads mt-5">
+    <div class="row row-gap-4">
+      @for (advertisement of advertisements; track advertisement.id) {
+      <div
+        data-aos="fade-up"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="col-lg-6"
+      >
+        <div class="ad">
+          <div class="row align-items-center">
+            <div class="col-6">
+              <div class="ms-4">
+                <p class="category m-0">{{ advertisement.categoryName }}</p>
+                <p class="desc">{{ advertisement.description }}</p>
+                <a
+                  [routerLink]="['/products-category']"
+                  [queryParams]="{ categoryIds: advertisement.categoryId }"
+                  class="btn-save-style d-block cursor-pointer fs-14 mt-3"
+                  >Shop Now</a
+                >
+              </div>
+            </div>
+            <div class="col-6 d-flex justify-content-end ads-img">
+              <img
+                [src]="advertisement.image"
+                [alt]="advertisement.description"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      }@empty {
+      <div
+        data-aos="fade-left"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="row"
+      >
+        <div class="col-12">
+          <h3>Advertisements</h3>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="ad-stripe">
+          <div class="mask">
+            <div class="marquee">
+              <div class="track">
+                @for(item of [].constructor(5); track $index) {
+                <span class="item">Coming Soon</span>
+                }
+              </div>
+              <div class="track">
+                @for(item of [].constructor(5); track $index) {
+                <span class="item">Coming Soon</span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </section>
+  <section class="brands mt-5">
+    <div
+      data-aos="fade-left"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="row"
+    >
+      <div class="col-12 mb-3">
+        <h3>Brands</h3>
+      </div>
+    </div>
+    <div
+      data-aos="fade-right"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="row"
+    >
+      @if(brands.length > 0) {
+      <owl-carousel-o [options]="customOptions">
+        @for (brand of brands; track $index) {
+        <ng-template carouselSlide [id]="brand.id.toString()">
+          <a
+            [routerLink]="['/products-brand']"
+            [queryParams]="{ brandIds: brand.id }"
+          >
+            <mat-card class="owl-card" appearance="outlined">
+              <div class="img-container">
+                <img mat-card-image [src]="brand.image" [alt]="brand.name" />
+              </div>
+              <mat-card-content class="p-0">
+                <p class="text-center py-3">
+                  {{ brand.name }}
+                </p>
+              </mat-card-content>
+            </mat-card>
+          </a>
+        </ng-template>
+        }
+      </owl-carousel-o>
+      }@else {
+      <div class="text-center">
+        <img
+          class="section-coming-soon"
+          src="assets/images/coming-soon2.png"
+          alt="coming-soon"
+        />
+      </div>
+      }
+    </div>
+  </section>
+  <section class="products mt-5">
+    <div
+      data-aos="fade-left"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="row"
+    >
+      <div class="col-12 mb-3">
+        <h3>Newest Products</h3>
+      </div>
+    </div>
+    <div class="row row-gap-4">
+      @for (product of products; track product.id) {
+      <div
+        data-aos="fade-up"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="col-lg-4 col-md-6"
+      >
+        <app-product-card [product]="product" />
+      </div>
+      }@empty {
+      <div
+        data-aos="fade-up"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="text-center"
+      >
+        <img
+          class="products-coming-soon"
+          src="assets/images/coming-soon2.png"
+          alt="coming-soon"
+        />
+      </div>
+      }
+    </div>
+  </section>
+</div>
+}

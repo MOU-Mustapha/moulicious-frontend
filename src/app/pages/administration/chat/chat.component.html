@@ -1,0 +1,159 @@
+@if(userDetails && chatMessages && loggedInUserId) {
+<div class="chat">
+  <div class="header d-flex justify-content-between align-items-center">
+    <div class="user d-flex align-items-center gap-2">
+      <img src="assets/images/user.png" alt="app-logo" />
+      <p class="m-0">{{ userDetails.name }}</p>
+    </div>
+    @if(showTyping) {
+    <div>
+      <p class="m-0 fs-14 typing">Typing...</p>
+    </div>
+    }
+    <div class="status d-flex align-items-center gap-1">
+      @if(userDetails.isUserActive) {
+      <div class="active m-0"></div>
+      <p class="m-0">Online</p>
+      }@else {
+      <div class="inactive m-0"></div>
+      <p class="m-0">Offline</p>
+      }
+    </div>
+  </div>
+  @if(chatMessages.length > 0) {
+  <div
+    #messagesContainer
+    class="messages d-flex flex-column gap-4"
+    (scroll)="onScroll($event)"
+    [class.no-scroll]="editingMessageId"
+  >
+    @if(chatMessagesCount > chatMessages.length) {
+    <div
+      (click)="showMoreChatMessages()"
+      class="see-more d-flex justify-content-center align-items-center my-2"
+    >
+      <p class="color-light-blue fs-12 m-0">See More</p>
+    </div>
+    } @for (chatMessage of chatMessages; track $index) {
+    <div
+      class="message"
+      [ngClass]="{
+        left: loggedInUserId == chatMessage.receiverId,
+        right: loggedInUserId == chatMessage.userId,
+        'me-5': chatMessage.status == messageStatus.failed,
+        blur: editingMessageId && editingMessageId !== chatMessage.id
+      }"
+    >
+      @if(chatMessage.isDeleted) {
+      <p class="m-0 body d-flex align-items-center">
+        <mat-icon class="block">block</mat-icon>
+        @if(loggedInUserId == chatMessage.userId) {
+        <span>You deleted this message.</span>
+        }@else if (loggedInUserId == chatMessage.receiverId) {
+        <span>This message was deleted.</span>
+        }
+      </p>
+      <div class="d-flex align-items-center justify-content-end gap-1 mt-2">
+        <p class="m-0 fs-12 time">
+          {{ chatMessage.modifiedDate | date : "h.mm a" }}
+        </p>
+      </div>
+      }@else {
+      <p class="m-0 body">{{ chatMessage.body }}</p>
+      <div class="mt-2 d-flex align-items-center justify-content-between">
+        @if(loggedInUserId == chatMessage.userId && !editingMessageId &&
+        chatMessage.status != messageStatus.read && chatMessage.status !=
+        messageStatus.failed) {
+        <div class="actions d-flex align-items-center">
+          <mat-icon (click)="editMessage(chatMessage)">edit</mat-icon>
+          <mat-icon (click)="showConfirmDialog(chatMessage.id)"
+            >delete</mat-icon
+          >
+        </div>
+        }@else if(editingMessageId) {
+        <mat-icon class="cancel-edit" (click)="cancelEdit()">close</mat-icon>
+        }
+        <div class="d-flex align-items-center ms-auto gap-1">
+          @if(chatMessage.isUpdated) {
+          <p class="m-0 fs-12 time">edited</p>
+          }
+          <p class="m-0 fs-12 time">
+            {{ chatMessage.modifiedDate | date : "h.mm a" }}
+          </p>
+          @if(loggedInUserId == chatMessage.userId) {
+          @switch(chatMessage.status) { @case (messageStatus.sent) {
+          <div class="sent">
+            <mat-icon>check</mat-icon>
+          </div>
+          } @case (messageStatus.delivered) {
+          <div class="delivered">
+            <mat-icon>done_all</mat-icon>
+          </div>
+          } @case (messageStatus.read) {
+          <div class="read">
+            <mat-icon>done_all</mat-icon>
+          </div>
+          } @case (messageStatus.failed) {
+          <div class="failed">
+            <mat-icon>error</mat-icon>
+          </div>
+          } } }
+        </div>
+      </div>
+      @if(chatMessage.status == messageStatus.failed) {
+      <div class="resend m-0" (click)="resendMessage(chatMessage)">
+        <mat-icon>refresh</mat-icon>
+      </div>
+      } }
+    </div>
+    } @if(showScrollDown) {
+    <div data-aos="fade" class="scroll-down" (click)="scrollToBottom()">
+      <mat-icon>expand_more</mat-icon>
+    </div>
+    }
+  </div>
+  }@else {
+  <div class="messages d-flex align-items-end justify-content-center">
+    <div class="empty-chat d-flex align-items-center">
+      <mat-icon>lock</mat-icon>
+      <span
+        >Messages are end-to-end encrypted. Only people in this chat can read
+        them.</span
+      >
+    </div>
+  </div>
+  }
+  <div class="send d-flex align-items-end gap-2">
+    <div #emojisButton class="emoji-button">
+      <img src="assets/icons/emojis.svg" alt="emojis" />
+    </div>
+    @if(showEmojis) {
+    <div #emojisContainer @fadeSubmit class="emojis">
+      <emoji-mart (emojiSelect)="onEmojiSelect($event)"></emoji-mart>
+    </div>
+    }
+    <textarea
+      #messageInput
+      autofocus
+      placeholder="Type a message"
+      [(ngModel)]="message"
+      (keyup)="onChangeMessage($event)"
+      (keydown.enter)="$event.preventDefault(); messageEnter()"
+    ></textarea>
+    @if(showSubmit) {
+    <div @fadeSubmit class="submit" (click)="sendMessage()">
+      <img src="assets/icons/send.svg" alt="send" />
+    </div>
+    }@else if (editingMessageId && message) {
+    <div @fadeSubmit class="edit" (click)="sendUpdatedMessage()">
+      <img src="assets/icons/editMessage.svg" alt="send" />
+    </div>
+    }
+  </div>
+</div>
+}
+
+<app-confirm-dialog
+  [message]="'Are you sure you want to delete this message ?'"
+  (onConfirm)="deleteMessage()"
+/>

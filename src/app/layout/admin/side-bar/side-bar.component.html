@@ -1,0 +1,181 @@
+@if(notifications) {
+<aside>
+  <div class="logo d-flex justify-content-center pt-4 pb-2">
+    <a [routerLink]="['/administration']">
+      <img src="assets/images/logo.png" alt="app-logo" />
+    </a>
+  </div>
+  @if(facade.authService.isLoggedIn()) {
+  <div class="user mb-5 ms-auto">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <img src="assets/images/user.png" alt="app-logo" />
+        <p class="m-0">{{ facade.authService.getUser().userName }}</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="notifications">
+          <div class="notification">
+            @if(unreadNotificationsCount < 100) {
+            <div class="num-unread-100">{{ unreadNotificationsCount }}</div>
+            }@else {
+            <div class="num-unread-more"><bdi>+99</bdi></div>
+            }
+            <div
+              (click)="notificationPanel.toggle($event)"
+              class="cursor-pointer m-0 pt-1"
+            >
+              <mat-icon>notifications</mat-icon>
+            </div>
+          </div>
+          <p-popover [styleClass]="'notification-panel'" #notificationPanel>
+            @if(notificationLoading) {
+            <div
+              class="d-flex justify-content-center align-items-center loader-container"
+            >
+              <span class="loader"></span>
+            </div>
+            }@else {
+            <div class="p-3 pb-2">
+              <div class="fs-14 fw-semibold">
+                <span>Notifications </span>
+                <span>({{ notificationsCount }})</span>
+              </div>
+            </div>
+            <div #notificationsContainer class="notifications-container">
+              @for (notification of notifications; track notification.id; let i
+              = $index) {
+              <div
+                [ngClass]="{
+                  read: notification.isRead,
+                  unread: !notification.isRead
+                }"
+                class="notification-item px-3 pb-2 pt-3"
+                (click)="
+                  notificationPanel.toggle($event); markAsRead(notification, i)
+                "
+              >
+                <div class="dot"></div>
+                <p class="body">{{ notification.body }}</p>
+                <p class="date text-end me-2">
+                  {{ notification.modifiedDate | date : "medium" }}
+                </p>
+              </div>
+              }@empty {
+              <div
+                class="d-flex justify-content-center align-items-center h-100 my-5"
+              >
+                <div class="d-flex flex-column align-items-center">
+                  <img src="assets/icons/noData.svg" alt="NoData" />
+                  <p class="fs-16">No Notifications Found.</p>
+                </div>
+              </div>
+              }
+            </div>
+            @if(notifications.length < notificationsCount) {
+            <div
+              (click)="showMoreNotifications()"
+              class="see-more d-flex justify-content-center align-items-center my-2"
+            >
+              <p class="color-light-blue fs-12 m-0">See More</p>
+              <mat-icon>expand_more</mat-icon>
+            </div>
+            } }
+          </p-popover>
+        </div>
+        <div class="chats">
+          <div>
+            <div
+              (click)="getAllChatUsers(); usersPanel.toggle($event)"
+              class="cursor-pointer m-0 pt-1"
+            >
+              <mat-icon>chat</mat-icon>
+            </div>
+          </div>
+          <p-popover [styleClass]="'users-panel'" #usersPanel>
+            @if(usersLoading) {
+            <div
+              class="d-flex justify-content-center align-items-center loader-container"
+            >
+              <span class="loader"></span>
+            </div>
+            }@else {
+            <div class="p-3 pb-2">
+              <div class="fs-14 fw-semibold">
+                <span>Users </span>
+                <span>({{ usersCount }})</span>
+              </div>
+            </div>
+            <div #usersContainer class="users-container">
+              @for (user of users; track user.id; let i = $index) {
+              <div
+                class="user-item px-3 py-2 d-flex align-items-center justify-content-between"
+                (click)="usersPanel.toggle($event)"
+                [routerLink]="['/administration/chat']"
+                [queryParams]="{ receiverUserId: user.id }"
+              >
+                <div class="data d-flex align-items-center gap-2">
+                  <img src="assets/images/user.png" alt="app-logo" />
+                  <p class="m-0">{{ user.name }}</p>
+                  @if(user.unreadMessages != 0) { @if(user.unreadMessages < 100)
+                  {
+                  <div class="num-unread-100">
+                    {{ user.unreadMessages }}
+                  </div>
+                  }@else {
+                  <div class="num-unread-more"><bdi>+99</bdi></div>
+                  } }
+                </div>
+                @if(user.isUserActive) {
+                <div class="active"></div>
+                }@else {
+                <div class="inactive"></div>
+                }
+              </div>
+              }@empty {
+              <div
+                class="d-flex justify-content-center align-items-center h-100 my-5"
+              >
+                <div class="d-flex flex-column align-items-center">
+                  <img src="assets/icons/noData.svg" alt="NoData" />
+                  <p class="fs-16">No Users Found.</p>
+                </div>
+              </div>
+              }
+            </div>
+            @if(users && users.length < usersCount) {
+            <div
+              (click)="showMoreUsers()"
+              class="see-more d-flex justify-content-center align-items-center my-2"
+            >
+              <p class="color-light-blue fs-12 m-0">See More</p>
+              <mat-icon>expand_more</mat-icon>
+            </div>
+            } }
+          </p-popover>
+        </div>
+        <p (click)="logout()" class="logout m-0">Logout</p>
+      </div>
+    </div>
+    <div class="top-stripe"></div>
+  </div>
+  }
+  <div class="modules">
+    @for (module of modules; track $index; let i = $index) {
+    <div class="module">
+      <a
+        [routerLink]="[module.link]"
+        [routerLinkActive]="['active']"
+        [routerLinkActiveOptions]="{ exact: i == 0 ? true : false }"
+        class="d-flex align-items-center gap-2"
+      >
+        <img width="20px" [src]="module.icon" [alt]="module.name" />
+        <span>
+          {{ module.name }}
+        </span>
+        <div class="top-stripe"></div>
+      </a>
+    </div>
+    }
+  </div>
+</aside>
+}

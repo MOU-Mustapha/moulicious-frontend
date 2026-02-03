@@ -1,0 +1,25 @@
+main {
+  overflow: hidden;
+  max-height: 100vh;
+  .scrollable-section {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 100vh;
+  }
+  .side-container {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      width: 1px;
+      height: 110%;
+      top: -25px;
+      right: -1px;
+      background-color: #5c6c7537;
+    }
+    box-shadow: 0px 1px 20px #00000011;
+  }
+  .p-42 {
+    padding: 40px;
+  }
+}

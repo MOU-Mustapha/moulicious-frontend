@@ -1,0 +1,92 @@
+@if(categories && brands) {
+<div class="filters">
+  <div class="header mb-4 text-center">
+    <p class="m-0">Filters</p>
+  </div>
+  <div class="filter-section">
+    <h4>Categories</h4>
+    <div class="select-check-container">
+      <div class="select-checkbox">
+        @for(category of categories; track category.id) {
+        <p>
+          <mat-checkbox
+            [checked]="selectedCategoriesIds.includes(category.id.toString())"
+            (change)="toggleCategory(category.id.toString())"
+            >{{ category.name }}</mat-checkbox
+          >
+        </p>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <h4>Brands</h4>
+    <div class="select-check-container">
+      <div class="select-checkbox">
+        @for(brand of brands; track brand.id) {
+        <p>
+          <mat-checkbox
+            [checked]="selectedBrandsIds.includes(brand.id.toString())"
+            (change)="toggleBrand(brand.id.toString())"
+            >{{ brand.name }}</mat-checkbox
+          >
+        </p>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <h4>Stock</h4>
+    <mat-button-toggle-group name="fontStyle" aria-label="Font Style">
+      <mat-button-toggle
+        [checked]="selectedStockType == true"
+        [value]="true"
+        (change)="toggleStock(true)"
+        >In-Stock</mat-button-toggle
+      >
+      <mat-button-toggle
+        [checked]="selectedStockType == false"
+        [value]="false"
+        (change)="toggleStock(false)"
+        >Out-Of-Stock</mat-button-toggle
+      >
+    </mat-button-toggle-group>
+  </div>
+  <div class="filter-section">
+    <h4>Price</h4>
+    <div class="filter-slider-container">
+      <mat-slider class="filter-slider" [min]="minPrice" [max]="maxPrice">
+        <input
+          [value]="this.selectedMinPrice"
+          matSliderStartThumb
+          (dragEnd)="minPriceChange($event)"
+        />
+        <input
+          [value]="this.selectedMaxPrice"
+          matSliderEndThumb
+          (dragEnd)="maxPriceChange($event)"
+        />
+      </mat-slider>
+    </div>
+    <p>
+      <small
+        >Price: {{ selectedMinPrice | currency : "EGP" }} -
+        {{ selectedMaxPrice | currency : "EGP" }}</small
+      >
+    </p>
+  </div>
+  <div class="filter-section">
+    <h4>Rating</h4>
+    @for (rating of ratings; track $index) {
+    <div>
+      <mat-checkbox
+        [checked]="selectedRatings.includes(rating.value.toString())"
+        (change)="toggleRating(rating.value.toString())"
+      >
+        <app-rating [rating]="rating.value" />
+      </mat-checkbox>
+    </div>
+    }
+  </div>
+</div>
+}

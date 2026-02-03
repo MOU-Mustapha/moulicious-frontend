@@ -1,0 +1,150 @@
+@if(roleDetails) {
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-5"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="45px" src="assets/icons/details.svg" alt="list" />
+      <h3 class="m-0">View Role Details</h3>
+    </div>
+    <div>
+      @if(roleDetails.status == statusEnum.draft) {
+      <img
+        width="60px"
+        src="assets/icons/draft.svg"
+        alt="draft"
+        pInputText
+        pTooltip="Draft"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(roleDetails.status == statusEnum.pendingForReview) {
+      <img
+        width="60px"
+        src="assets/icons/pending.svg"
+        alt="pending"
+        pInputText
+        pTooltip="Pending For Review"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(roleDetails.status == statusEnum.approved) {
+      <img
+        width="60px"
+        src="assets/icons/approved.svg"
+        alt="approved"
+        pInputText
+        pTooltip="Approved"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(roleDetails.status == statusEnum.rejected) {
+      <img
+        width="60px"
+        src="assets/icons/rejected.svg"
+        alt="rejected"
+        pInputText
+        pTooltip="Rejected"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }
+    </div>
+  </div>
+  <form
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    autocomplete="off"
+    [formGroup]="roleForm"
+  >
+    <div class="row">
+      <div class="col-12 col-md-6 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            roleDetails.nameComments.length > 0 &&
+            roleDetails.status == statusEnum.rejected &&
+            ['Admin', 'Maker'].includes(facade.authService.getUser().roleName)
+          "
+          [class.hasCommentsApproved]="
+            (roleDetails.nameComments.length > 0 &&
+              roleDetails.status == statusEnum.rejected &&
+              !['Admin', 'Maker'].includes(
+                facade.authService.getUser().roleName
+              )) ||
+            (roleDetails.nameComments.length > 0 &&
+              roleDetails.status != statusEnum.rejected)
+          "
+        >
+          <label for="name" class="fs-12 ms-1">Name *</label>
+          <input
+            autocomplete="off"
+            name="name"
+            id="name"
+            placeholder="Name"
+            formControlName="name"
+          />
+          @if(roleDetails.nameComments.length > 0) {
+          <div
+            class="comment"
+            (click)="showReview('Field: Name', roleDetails.nameComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+    @if(roleDetails.status == statusEnum.rejected && roleDetails.overallComment)
+    {
+    <div class="review-section mt-5 p-3">
+      <h5 class="mb-3">Rejection Reason</h5>
+      <div class="input-style mt-3">
+        <div class="textarea-container">
+          <textarea
+            class="notes-textarea"
+            name="overall"
+            id="overall"
+            placeholder="Add Your Overall Comment Here..."
+            [(ngModel)]="roleDetails.overallComment"
+            [ngModelOptions]="{ standalone: true }"
+            disabled
+          ></textarea>
+        </div>
+      </div>
+    </div>
+    }
+    <div class="d-flex justify-content-end my-5">
+      <div>
+        <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+          Back
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section class="details-banner">
+  <div class="top-stripe"></div>
+  <div class="row m-0 justify-content-center">
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="23px" src="assets/icons/modified.svg" alt="modified" />
+        <span class="title">Modified Date:</span>
+        <span class="data">{{
+          roleDetails.modifiedDate | date : "d MMMM y, h:mm a"
+        }}</span>
+      </p>
+    </div>
+  </div>
+</section>
+}
+
+<app-review-dialog
+  [header]="headerToReview"
+  [showCommentSection]="false"
+  [previousComments]="previousComments"
+/>

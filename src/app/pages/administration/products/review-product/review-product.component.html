@@ -1,0 +1,417 @@
+@if(productDetails && brands && categories) {
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-5"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="45px" src="assets/icons/review.svg" alt="list" />
+      <h3 class="m-0">Review Product</h3>
+    </div>
+    <div>
+      <img
+        width="60px"
+        src="assets/icons/pending.svg"
+        alt="pending"
+        pInputText
+        pTooltip="Pending For Review"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+    </div>
+  </div>
+  <form
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    autocomplete="off"
+    [formGroup]="productForm"
+  >
+    <div class="row">
+      <div class="col-12 col-md-6 mb-4">
+        <div
+          class="input-style"
+          [class.hasCommentsApproved]="productDetails.nameComments.length > 0"
+        >
+          <label for="name" class="fs-12 ms-1">Name *</label>
+          <input
+            autocomplete="off"
+            name="name"
+            id="name"
+            placeholder="Name"
+            formControlName="name"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Name',
+                'nameComment',
+                productDetails.nameComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="input-style">
+          <label for="image" class="fs-12 ms-1">Image *</label>
+          <div
+            class="comment-image"
+            (click)="
+              showReview(
+                'Field: Image',
+                'imageComment',
+                productDetails.imageComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+        <div class="image-upload uploaded">
+          <p class="m-0 title">Uploaded</p>
+        </div>
+        <div
+          data-aos="fade-down"
+          data-aos-delay="100"
+          data-aos-duration="500"
+          class="d-flex justify-content-end mt-4"
+        >
+          <div
+            class="preview-image w-100"
+            [class.hasCommentsApproved]="
+              productDetails.imageComments.length > 0
+            "
+          >
+            <img [src]="productDetails.image" alt="brand" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 mb-4">
+        <div class="input-style">
+          <label for="desc" class="fs-12 ms-1">Description *</label>
+          <div
+            class="textarea-container"
+            [class.hasCommentsApproved]="
+              productDetails.descriptionComments.length > 0
+            "
+          >
+            <textarea
+              class="notes-textarea"
+              name="desc"
+              id="desc"
+              placeholder="Description"
+              formControlName="description"
+            ></textarea>
+            <div
+              class="comment"
+              (click)="
+                showReview(
+                  'Field: Description',
+                  'descriptionComment',
+                  productDetails.descriptionComments
+                )
+              "
+            >
+              <img src="assets/icons/comment.svg" alt="comment" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsApproved]="productDetails.priceComments.length > 0"
+        >
+          <label for="price" class="fs-12 ms-1">Price *</label>
+          <input
+            type="number"
+            autocomplete="off"
+            name="price"
+            id="price"
+            placeholder="Price"
+            formControlName="originalPrice"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Price',
+                'priceComment',
+                productDetails.priceComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsApproved]="
+            productDetails.discountPercentageComments.length > 0
+          "
+        >
+          <label for="discount-percentage" class="fs-12 ms-1"
+            >Discount Percentage</label
+          >
+          <input
+            type="number"
+            autocomplete="off"
+            name="discount-percentage"
+            id="discount-percentage"
+            placeholder="Discount Percentage"
+            formControlName="discountPercentage"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Discount Percentage',
+                'discountPercentageComment',
+                productDetails.discountPercentageComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsApproved]="
+            productDetails.discountAmountComments.length > 0
+          "
+        >
+          <label for="discount-amount" class="fs-12 ms-1"
+            >Discount Amount</label
+          >
+          <input
+            type="number"
+            autocomplete="off"
+            name="discount-amount"
+            id="discount-amount"
+            placeholder="Discount Amount"
+            formControlName="discountAmount"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Discount Amount',
+                'discountAmountComment',
+                productDetails.discountAmountComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsApproved]="
+            productDetails.stockQuantityComments.length > 0
+          "
+        >
+          <label for="quantity" class="fs-12 ms-1">Stock Quantity *</label>
+          <input
+            type="number"
+            autocomplete="off"
+            name="quantity"
+            id="quantity"
+            placeholder="Stock Quantity"
+            formControlName="stockQuantity"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Stock Quantity',
+                'stockQuantityComment',
+                productDetails.stockQuantityComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4">
+        <div
+          class="dropdown"
+          [class.hasCommentsApproved]="
+            productDetails.categoryComments.length > 0
+          "
+        >
+          <label for="categories" class="fs-12 ms-1">Category *</label>
+          <p-select
+            inputId="categories"
+            [options]="categories"
+            optionLabel="name"
+            optionValue="id"
+            [filter]="true"
+            [showClear]="true"
+            placeholder="Select"
+            emptyFilterMessage="No Results Found"
+            emptyMessage="No Records Found"
+            formControlName="categoryId"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Category',
+                'categoryComment',
+                productDetails.categoryComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div
+          class="dropdown"
+          [class.hasCommentsApproved]="productDetails.brandComments.length > 0"
+        >
+          <label for="brands" class="fs-12 ms-1">Brand *</label>
+          <p-select
+            inputId="brands"
+            [options]="brands"
+            optionLabel="name"
+            optionValue="id"
+            [filter]="true"
+            [showClear]="true"
+            placeholder="Select"
+            emptyFilterMessage="No Results Found"
+            emptyMessage="No Records Found"
+            formControlName="brandId"
+          />
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Brand',
+                'brandComment',
+                productDetails.brandComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="review-section mt-5 p-3">
+      <h5 class="mb-3">Decision</h5>
+      <div class="d-flex gap-4 mx-3">
+        <label class="radioLabel d-flex" #approveLabel
+          ><input
+            class="me-1"
+            type="radio"
+            name="check"
+            value="0"
+            (change)="onDecisionChange($event)"
+            [disabled]="disableApprove"
+          />
+          <span> Approve </span>
+        </label>
+        <label class="radioLabel d-flex" #rejectLabel
+          ><input
+            class="me-1"
+            #rejectRadio
+            type="radio"
+            name="check"
+            value="1"
+            (change)="onDecisionChange($event)"
+          />
+          <span> Reject </span>
+        </label>
+      </div>
+      <app-field-error
+        [displayError]="showDecisionError"
+        [errorMsg]="'- Please choose your decision'"
+      ></app-field-error>
+      @if(showOverallComment) {
+      <div class="input-style mt-3">
+        <div class="textarea-container">
+          <textarea
+            class="notes-textarea"
+            name="overall"
+            id="overall"
+            placeholder="Add Your Rejection Reason Here..."
+            [(ngModel)]="overallComment"
+            [ngModelOptions]="{ standalone: true }"
+            maxlength="250"
+            (input)="onChangeOverallComment()"
+          ></textarea>
+        </div>
+        <app-field-error
+          [displayError]="showOverallError"
+          [errorMsg]="'- Required Field'"
+        ></app-field-error>
+        <app-field-error
+          [displayError]="showOverallError"
+          [errorMsg]="'- Maximum Length 250 characters.'"
+        ></app-field-error>
+      </div>
+      }
+    </div>
+    <div class="d-flex justify-content-end my-5">
+      <div>
+        <button class="btn-save-style fs-14 me-3" (click)="SubmitReview()">
+          Submit
+        </button>
+        <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section class="details-banner">
+  <div class="top-stripe"></div>
+  <div class="row m-0">
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="20px" src="assets/icons/user.svg" alt="user" />
+        <span class="title">Created By:</span>
+        <span class="data">{{ productDetails.userName }}</span>
+      </p>
+    </div>
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="23px" src="assets/icons/modified.svg" alt="modified" />
+        <span class="title">Modified Date:</span>
+        <span class="data">{{
+          productDetails.modifiedDate | date : "d MMMM y, h:mm a"
+        }}</span>
+      </p>
+    </div>
+  </div>
+</section>
+}
+
+<app-review-dialog
+  [showCommentSection]="true"
+  [header]="headerToReview"
+  [data]="
+    reviewForm.controls[selectedInput]
+      ? reviewForm.controls[selectedInput].value
+      : null
+  "
+  [previousComments]="previousComments"
+  (onComment)="onSubmitComment($event)"
+/>

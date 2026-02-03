@@ -1,0 +1,5 @@
+<main id="app" [@fade]="outletRef.isActivated ? outletRef.activatedRoute : ''">
+  <router-outlet #outletRef="outlet" (activate)="onActivate()"></router-outlet>
+  <app-global-dialog />
+  <app-loader />
+</main>

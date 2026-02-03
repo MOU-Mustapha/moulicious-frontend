@@ -1,0 +1,91 @@
+<p-dialog
+  [modal]="true"
+  [(visible)]="facade.sharedService.showReviewDialog"
+  [style]="{ width: '25rem' }"
+  draggable="false"
+  styleClass="review"
+  [dismissableMask]="true"
+  (onHide)="submitComment()"
+>
+  @if (showCommentSection){
+  <div class="header">
+    <h6>Review {{ header }}</h6>
+  </div>
+  }@else {
+  <div class="header">
+    <h6>{{ header }}</h6>
+  </div>
+  }
+  <div>
+    @if(showCommentSection) {
+    <div class="row">
+      <div class="col-12 mb-4">
+        <div class="input-style">
+          <div class="textarea-container">
+            <textarea
+              class="notes-textarea"
+              name="comment"
+              id="comment"
+              placeholder="Add Your Comment Here..."
+              maxlength="200"
+              [(ngModel)]="data"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+    <div class="row">
+      <div class="col-12 mb-2">
+        <h6>Previous Comments</h6>
+      </div>
+      <div class="previous-comments px-2">
+        @for (comment of previousComments; track comment.id;) {
+        <div class="previous-comment col-12">
+          <div
+            class="comment-header d-flex justify-content-between align-items-center"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <img src="assets/images/user.png" alt="user" />
+              <p class="username m-0">{{ comment.userName }}</p>
+            </div>
+            <div>
+              {{ comment.modifiedDate | date : "d MMMM y, h:mm a" }}
+            </div>
+          </div>
+          <div class="comment-body ms-5">
+            {{ comment.comment }}
+          </div>
+        </div>
+        }@empty {
+        <div class="d-flex flex-column align-items-center">
+          <img src="assets/icons/noData.svg" alt="NoData" />
+          <p class="fs-20">No previous comments Found.</p>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+  @if(showCommentSection) {
+  <div class="text-end mt-4">
+    <button class="btn-save-style fs-14 me-2" (click)="submitComment()">
+      Save
+    </button>
+    <button
+      class="btn-cancel-style fs-14"
+      (click)="facade.sharedService.showReviewDialog = false"
+    >
+      Cancel
+    </button>
+  </div>
+  }@else {
+  <div class="text-end mt-4">
+    <button
+      class="btn-cancel-style fs-14"
+      (click)="facade.sharedService.showReviewDialog = false"
+    >
+      Close
+    </button>
+  </div>
+  }
+</p-dialog>

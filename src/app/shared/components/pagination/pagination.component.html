@@ -1,0 +1,32 @@
+@if(this.totalPages > 1) {
+<div class="pagination-container mt-4">
+  <button
+    class="controls"
+    (click)="onPageChange(currentPage - 1)"
+    [disabled]="currentPage === 1"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  @for(page of getPaginationPagesArray(); track $index) {
+  <button
+    class="mat-page"
+    [class.mat-page-active]="currentPage == page"
+    [disabled]="page === 0"
+    (click)="onPageChange(page)"
+  >
+    @if(page !== 0) {
+    <ng-container>{{ page }}</ng-container>
+    } @else {
+    <ng-container>...</ng-container>
+    }
+  </button>
+  }
+  <button
+    class="controls"
+    (click)="onPageChange(currentPage + 1)"
+    [disabled]="currentPage === totalPages"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+}

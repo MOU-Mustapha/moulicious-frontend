@@ -1,0 +1,142 @@
+@if(cartProducts) {
+<section>
+  @if(cartProducts.length > 0) {
+  <div
+    data-aos="fade-right"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="purchase mb-5 d-flex align-items-center justify-content-between py-4"
+  >
+    <div class="price d-flex justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        @if(totalBeforeDiscount != totalAfterDiscount) {
+        <span>Total Price Before Discount:</span>
+        <p class="m-0 discount">
+          {{ totalBeforeDiscount | currency : "EGP " }}
+        </p>
+        - }
+        <span>Total Price:</span>
+        <p class="m-0">
+          {{ totalAfterDiscount | currency : "EGP " }}
+        </p>
+      </div>
+    </div>
+    <button (click)="checkout()" class="btn-save-style fs-14">Checkout</button>
+  </div>
+  }
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header mb-5 text-center"
+  >
+    <p class="m-0">Cart Products</p>
+  </div>
+  <div class="products">
+    @for (cartProduct of cartProducts; track cartProduct.id; let i = $index) {
+    <div
+      data-aos="fade-up"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="product"
+    >
+      <div class="row">
+        <div class="col-xl-2">
+          <div class="product-img d-flex justify-content-center">
+            @if(cartProduct.product.isOnDiscount) {
+            <div class="ribbon">Discount</div>
+            }
+            <img
+              [src]="cartProduct.product.image"
+              [alt]="cartProduct.product.name"
+            />
+            <div
+              class="icons d-flex justify-content-center align-items-center gap-2"
+            >
+              <a
+                [routerLink]="['/product-details']"
+                [queryParams]="{ productId: cartProduct.product.id }"
+              >
+                <button mat-icon-button>
+                  <mat-icon>visibility</mat-icon>
+                </button>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-10 mt-xl-0 mt-4 position-relative">
+          <div class="d-flex align-items-center gap-3">
+            <div class="flex-grow-1">
+              <p class="name m-1">
+                {{ cartProduct.product.name }}
+              </p>
+              <p class="category mb-3">
+                {{ cartProduct.product.categoryName }} - (
+                {{ cartProduct.product.brandName }} )
+              </p>
+              <div class="desc mb-1">
+                {{ cartProduct.product.description }}
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <div class="stock">
+                  <span class="category">Unit Price: </span
+                  ><span>{{
+                    cartProduct.product.newPrice | currency : "EGP "
+                  }}</span>
+                </div>
+                <div class="stock">
+                  <span class="category">Quantity: </span
+                  ><span>{{ cartProduct.quantity }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="price d-flex justify-content-between">
+              <div class="d-flex align-items-center gap-3 mt-3">
+                <p
+                  class="m-0"
+                  [class.discount]="cartProduct.product.isOnDiscount"
+                >
+                  {{
+                    cartProduct.product.originalPrice * cartProduct.quantity
+                      | currency : "EGP "
+                  }}
+                </p>
+                @if(cartProduct.product.isOnDiscount) {
+                <p class="m-0">
+                  {{
+                    cartProduct.product.newPrice * cartProduct.quantity
+                      | currency : "EGP "
+                  }}
+                </p>
+                }
+              </div>
+              <div class="remove">
+                <button
+                  (click)="deleteFromCart(cartProduct.id)"
+                  mat-icon-button
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    }@empty {
+    <div class="d-flex flex-column align-items-center mt-5">
+      <img src="assets/icons/noData.svg" alt="NoData" />
+      <p class="fs-20">No Products Found.</p>
+    </div>
+    }
+  </div>
+  <div class="d-flex justify-content-center">
+    <app-pagination
+      [totalCount]="cartProductsCount"
+      [currentPage]="this.filterOptions.pageNumber"
+      [pageSize]="this.filterOptions.pageSize"
+      (pageChanged)="onPageChange($event)"
+    />
+  </div>
+</section>
+}

@@ -1,0 +1,40 @@
+.pagination-container {
+  display: flex;
+  align-items: center;
+  .controls {
+    background-color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+  }
+  .mat-page {
+    background-color: #fff;
+    font-size: 14px;
+    width: fit-content;
+    min-width: 40px;
+    display: inline-block;
+    margin: 0 5px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    -webkit-border-radius: 10px;
+    -moz-border-radius: 10px;
+    -ms-border-radius: 10px;
+    -o-border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    color: #6c757d;
+    cursor: pointer;
+    &:hover {
+      color: #fff;
+      background-color: #2e7d32;
+    }
+    &:disabled {
+      border: none;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+  }
+  .mat-page-active {
+    color: #fff;
+    background-color: #2e7d32;
+  }
+}

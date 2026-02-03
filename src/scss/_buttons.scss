@@ -1,0 +1,49 @@
+@use "variables.scss" as *;
+
+.btn-save-style,
+.btn-cancel-style {
+  padding: 10px 20px;
+  font-weight: 500;
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+}
+
+.btn-save-style {
+  width: 6rem;
+  background-color: #2e7d32;
+  border: 1px solid #2e7d32;
+  color: #fff;
+  &:hover {
+    background-color: #479c4b;
+    border-color: #479c4b;
+  }
+  transition: 0.3s;
+  -webkit-transition: 0.3s;
+  -moz-transition: 0.3s;
+  -ms-transition: 0.3s;
+  -o-transition: 0.3s;
+}
+
+.btn-cancel-style {
+  width: 6rem;
+  background-color: #e10000;
+  border: 1px solid #e10000;
+  color: #fff;
+  &:hover {
+    background-color: #f93d3d;
+    border-color: #f93d3d;
+    color: #fff;
+  }
+  transition: 0.3s;
+  -webkit-transition: 0.3s;
+  -moz-transition: 0.3s;
+  -ms-transition: 0.3s;
+  -o-transition: 0.3s;
+}
+
+.red-bg {
+  background-color: $red-color;
+}

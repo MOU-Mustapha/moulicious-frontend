@@ -1,0 +1,210 @@
+@if(brandDetails) {
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-5"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="45px" src="assets/icons/update.svg" alt="list" />
+      <h3 class="m-0">Update Brand</h3>
+    </div>
+    <div>
+      @if(brandDetails.status == statusEnum.draft) {
+      <img
+        width="60px"
+        src="assets/icons/draft.svg"
+        alt="draft"
+        pInputText
+        pTooltip="Draft"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(brandDetails.status == statusEnum.approved) {
+      <img
+        width="60px"
+        src="assets/icons/approved.svg"
+        alt="approved"
+        pInputText
+        pTooltip="Approved"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(brandDetails.status == statusEnum.rejected) {
+      <img
+        width="60px"
+        src="assets/icons/rejected.svg"
+        alt="rejected"
+        pInputText
+        pTooltip="Rejected"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }
+    </div>
+  </div>
+  <form
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    autocomplete="off"
+    [formGroup]="brandForm"
+    (ngSubmit)="submit()"
+  >
+    <div class="row">
+      <div class="col-12 col-md-6">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            brandDetails.nameComments.length > 0 &&
+            brandDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            brandDetails.nameComments.length > 0 &&
+            brandDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="name" class="fs-12 ms-1">Name *</label>
+          <input
+            autocomplete="off"
+            name="name"
+            id="name"
+            placeholder="Name"
+            formControlName="name"
+          />
+          @if(brandDetails.nameComments.length > 0) {
+          <div
+            class="comment"
+            (click)="showReview('Field: Name', brandDetails.nameComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+          <app-field-error
+            [displayError]="isFieldValid('name')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+          <app-field-error
+            [displayError]="isFieldValid('name')"
+            [errorMsg]="'- Maximum Length 50 characters.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="input-style">
+          <label for="image" class="fs-12 ms-1">Image *</label>
+          @if(brandDetails.imageComments.length > 0) {
+          <div
+            class="comment-image"
+            (click)="showReview('Field: Image', brandDetails.imageComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+        </div>
+        <div
+          class="image-upload"
+          [class.uploaded]="uploadedFile && imageToPreview"
+        >
+          <input
+            #imageInput
+            (change)="onChangeInput($event)"
+            type="file"
+            class="upload-input"
+            id="image"
+          />
+          <p class="m-0 title">{{ uploadedFile ? "Uploaded" : "Upload" }}</p>
+        </div>
+        <app-field-error
+          [displayError]="showImageError"
+          [errorMsg]="'- Required field.'"
+        ></app-field-error>
+        @if(uploadedFile && imageToPreview) {
+        <div
+          data-aos="fade-down"
+          data-aos-delay="100"
+          data-aos-duration="500"
+          class="d-flex justify-content-end mt-4"
+        >
+          <div
+            class="preview-image w-100"
+            [class.hasCommentsRejected]="
+              brandDetails.imageComments.length > 0 &&
+              brandDetails.status == statusEnum.rejected
+            "
+            [class.hasCommentsApproved]="
+              brandDetails.imageComments.length > 0 &&
+              brandDetails.status != statusEnum.rejected
+            "
+          >
+            <img [src]="imageToPreview" alt="brand" />
+            <button
+              (click)="removeImage()"
+              class="remove-image"
+              mat-icon-button
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    @if(brandDetails.status == statusEnum.rejected &&
+    brandDetails.overallComment) {
+    <div class="review-section mt-5 p-3">
+      <h5 class="mb-3">Rejection Reason</h5>
+      <div class="input-style mt-3">
+        <div class="textarea-container">
+          <textarea
+            class="notes-textarea"
+            name="overall"
+            id="overall"
+            placeholder="Add Your Overall Comment Here..."
+            [(ngModel)]="brandDetails.overallComment"
+            [ngModelOptions]="{ standalone: true }"
+            disabled
+          ></textarea>
+        </div>
+      </div>
+    </div>
+    }
+    <div class="d-flex justify-content-end my-5">
+      <div>
+        <button class="btn-save-style fs-14 me-3">Update</button>
+        <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section class="details-banner">
+  <div class="top-stripe"></div>
+  <div class="row m-0">
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="20px" src="assets/icons/user.svg" alt="user" />
+        <span class="title">Created By:</span>
+        <span class="data">{{ brandDetails.userName }}</span>
+      </p>
+    </div>
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="23px" src="assets/icons/modified.svg" alt="modified" />
+        <span class="title">Modified Date:</span>
+        <span class="data">{{
+          brandDetails.modifiedDate | date : "d MMMM y, h:mm a"
+        }}</span>
+      </p>
+    </div>
+  </div>
+</section>
+}
+
+<app-review-dialog
+  [header]="headerToReview"
+  [showCommentSection]="false"
+  [previousComments]="previousComments"
+/>

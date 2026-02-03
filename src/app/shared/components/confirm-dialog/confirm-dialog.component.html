@@ -1,0 +1,22 @@
+<p-dialog
+  [modal]="true"
+  [(visible)]="visible"
+  [style]="{ width: '25rem' }"
+  draggable="false"
+  styleClass="confirm"
+>
+  <div class="header">
+    <h6>Confirmation</h6>
+  </div>
+  <div>
+    <p class="black-color fs-14">{{ message }}</p>
+  </div>
+  <div class="text-end mt-4">
+    <button class="btn-save-style fs-14 me-2" (click)="confirm()">
+      Confirm
+    </button>
+    <button class="btn-cancel-style fs-14" (click)="hideConfirm()">
+      Cancel
+    </button>
+  </div>
+</p-dialog>

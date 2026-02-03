@@ -1,0 +1,221 @@
+@if(productDetails && relatedProducts) {
+<div class="details">
+  <section>
+    <div class="row">
+      <div
+        data-aos="fade-right"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="col-xl-6"
+      >
+        <div class="product-img d-flex justify-content-center">
+          @if(productDetails.isOnDiscount) {
+          <div class="ribbon">Discount</div>
+          }
+          <img [src]="productDetails.image" [alt]="productDetails.name" />
+          <div
+            class="icons d-flex justify-content-center align-items-center gap-2"
+          >
+            <button (click)="addToFavorite()" mat-icon-button>
+              <mat-icon>favorite</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        data-aos="fade-left"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="col-xl-6 mt-xl-0 mt-4"
+      >
+        <p class="name m-0">
+          {{ productDetails.name }}
+        </p>
+        <p class="category mb-5">
+          {{ productDetails.categoryName }} - ( {{ productDetails.brandName }} )
+        </p>
+        <div class="desc mb-2">
+          {{ productDetails.description }}
+        </div>
+        <div class="stock mb-2">
+          <span class="category">Available: </span
+          ><span>{{ productDetails.stockQuantity }}</span>
+        </div>
+        <div class="rating d-flex align-items-center gap-2 mb-2">
+          <app-rating [rating]="+productDetails.averageRating.toFixed(0)" />
+          <div class="pb-1">
+            <span>
+              {{ productDetails.averageRating.toFixed(2) || "0.0" }}
+            </span>
+            <span> ( {{ productDetails.totalReviews }} Reviews ) </span>
+          </div>
+        </div>
+        @if(productDetails.inStock) {
+        <div class="amount d-flex align-items-center gap-3">
+          <span class="category">Amount: </span>
+          <div class="input-style">
+            <input
+              type="number"
+              autocomplete="off"
+              name="amount"
+              id="amount-input"
+              [(ngModel)]="amountCounter"
+              (keyup)="onChangeAmount($event)"
+            />
+          </div>
+          <div class="d-flex align-items-center controls gap-1">
+            <button (click)="amountAdd()" mat-icon-button>
+              <mat-icon>add</mat-icon>
+            </button>
+            <button (click)="amountMinus()" mat-icon-button>
+              <mat-icon>remove</mat-icon>
+            </button>
+          </div>
+        </div>
+        }
+        <div class="price d-flex align-items-center gap-3 mt-4">
+          <p class="m-0" [class.discount]="productDetails.isOnDiscount">
+            {{ productDetails.originalPrice | currency : "EGP " }}
+          </p>
+          @if(productDetails.isOnDiscount) {
+          <p class="m-0">
+            {{ productDetails.newPrice | currency : "EGP " }}
+          </p>
+          } @if(productDetails.inStock) {
+          <button (click)="addToCart()" class="btn-save-style fs-14">
+            Add To Cart
+          </button>
+          }@else {
+          <span class="out-stock">Out Of Stock</span>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<section id="rate" class="rate-section mt-5">
+  <div class="row">
+    <div
+      data-aos="fade-left"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="col-12"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <img src="assets/icons/rating.svg" alt="rating" />
+        <h3 class="m-0">What Customers Are Saying</h3>
+      </div>
+    </div>
+    <div
+      data-aos="fade-up"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      id="reviews"
+      class="reviews mt-4 row row-gap-4"
+    >
+      @for (review of productReviews; track review.id; let i = $index) {
+      <div class="review col-12">
+        <div
+          class="review-header d-flex justify-content-between align-items-center"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <img src="assets/images/user.png" alt="user" />
+            <p class="username m-0">{{ review.userName }}</p>
+          </div>
+          @if(loggedInUserId && review.userId == loggedInUserId) {
+          <div class="remove">
+            <button (click)="deleteReview(review.id, i)" mat-icon-button>
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+          }
+        </div>
+        <div class="rating ms-5 mt-2">
+          <app-rating [rating]="review.rating" />
+        </div>
+        <div class="review-body ms-5">
+          {{ review.review }}
+        </div>
+      </div>
+      }@empty {
+      <div class="d-flex flex-column align-items-center mt-5">
+        <img src="assets/icons/noData.svg" alt="NoData" />
+        <p class="fs-20">No Reviews For This Product Till Now.</p>
+      </div>
+      }
+    </div>
+    <div
+      data-aos="fade-up"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="row mt-5"
+    >
+      <div class="col-12">
+        <form [formGroup]="reviewForm">
+          <div class="input-style">
+            <div class="textarea-container">
+              <textarea
+                class="notes-textarea"
+                name="review"
+                id="review-input"
+                placeholder="Write Your Review Here ..."
+                maxlength="250"
+                formControlName="review"
+              ></textarea>
+            </div>
+            <app-field-error
+              [displayError]="isFieldValid('review')"
+              [errorMsg]="'- Required field.'"
+            ></app-field-error>
+          </div>
+        </form>
+      </div>
+      <div class="col-12 text-end mt-4 mb-3">
+        @for(start of [1,2,3,4,5]; track $index; let i = $index) {
+        <ng-container>
+          @if(rating < i + 1) {
+          <mat-icon (click)="rating = i + 1" class="rating-star cursor-pointer"
+            >star_border</mat-icon
+          >
+          }@else {
+          <mat-icon (click)="rating = i + 1" class="rating-star cursor-pointer"
+            >star</mat-icon
+          >
+          }
+        </ng-container>
+        }
+      </div>
+      <div class="col-12 text-end">
+        <button (click)="submitReview()" class="btn-save-style fs-14">
+          Review
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+@if(relatedProducts.length > 0) {
+<section class="products">
+  <div
+    data-aos="fade-left"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="row"
+  >
+    <div class="col-12 mb-3">
+      <h3>Related Products</h3>
+    </div>
+  </div>
+  <div class="row row-gap-4">
+    @for (product of relatedProducts; track product.id) {
+    <div
+      data-aos="fade-up"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="col-lg-4 col-md-6"
+    >
+      <app-product-card [product]="product" />
+    </div>
+    }
+  </div>
+</section>
+} }

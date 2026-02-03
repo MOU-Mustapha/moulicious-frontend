@@ -1,0 +1,262 @@
+.chat {
+  position: relative;
+  border: 1px solid rgba(115, 115, 115, 0.162);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  -ms-border-radius: 20px;
+  -o-border-radius: 20px;
+  max-height: 666px;
+  min-height: 666px;
+  .header {
+    padding: 10px 20px;
+    border-bottom: 1px solid rgba(115, 115, 115, 0.162);
+    .user {
+      img {
+        width: 40px;
+      }
+    }
+    .active,
+    .inactive {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      -webkit-border-radius: 50%;
+      -moz-border-radius: 50%;
+      -ms-border-radius: 50%;
+      -o-border-radius: 50%;
+    }
+    .active {
+      background-color: #2e7d32;
+    }
+    .inactive {
+      background-color: #e10000;
+    }
+  }
+  .messages {
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 505px;
+    max-height: 505px;
+    padding: 20px;
+    &.no-scroll {
+      overflow-y: hidden;
+    }
+    .see-more {
+      cursor: pointer;
+      &:hover {
+        p {
+          color: #007bff;
+        }
+      }
+      p {
+        transition: 0.3s;
+        -webkit-transition: 0.3s;
+        -moz-transition: 0.3s;
+        -ms-transition: 0.3s;
+        -o-transition: 0.3s;
+      }
+    }
+    .resend {
+      position: absolute;
+      right: -35px;
+      top: 50%;
+      transform: translateY(-40%);
+      -webkit-transform: translateY(-40%);
+      -moz-transform: translateY(-40%);
+      -ms-transform: translateY(-40%);
+      -o-transform: translateY(-40%);
+      cursor: pointer;
+    }
+    .message {
+      max-width: 70%;
+      position: relative;
+      &.left {
+        background-color: #000000c2;
+        align-self: start;
+      }
+      &.right {
+        background-color: #2e7d32;
+        align-self: end;
+      }
+      width: fit-content;
+      padding: 10px 10px;
+      p {
+        color: #fff;
+      }
+      .body {
+        font-weight: bold;
+      }
+      .time {
+        font-weight: 400;
+      }
+      border-radius: 10px;
+      -webkit-border-radius: 10px;
+      -moz-border-radius: 10px;
+      -ms-border-radius: 10px;
+      -o-border-radius: 10px;
+      .sent,
+      .delivered,
+      .read,
+      .failed {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        .mat-icon {
+          font-size: 20px;
+          color: #fff;
+        }
+      }
+      .read {
+        .mat-icon {
+          color: #5dabff;
+        }
+      }
+      .failed {
+        .mat-icon {
+          color: #ef6969;
+        }
+      }
+      &:hover {
+        .actions {
+          opacity: 1;
+        }
+      }
+      .actions {
+        opacity: 0;
+        .mat-icon {
+          font-size: 20px;
+          cursor: pointer;
+          color: #fff;
+        }
+        transition: 0.2s;
+        -webkit-transition: 0.2s;
+        -moz-transition: 0.2s;
+        -ms-transition: 0.2s;
+        -o-transition: 0.2s;
+      }
+      &.blur {
+        filter: blur(8px);
+        -webkit-filter: blur(8px);
+        pointer-events: none;
+        opacity: 0.5;
+      }
+      .cancel-edit {
+        position: absolute;
+        left: -30px;
+        top: 50%;
+        font-size: 20px;
+        cursor: pointer;
+        color: #000;
+        transform: translateY(-50%);
+        -webkit-transform: translateY(-50%);
+        -moz-transform: translateY(-50%);
+        -ms-transform: translateY(-50%);
+        -o-transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        &:hover {
+          background-color: #000;
+          color: #fff;
+        }
+        transition: 0.3s;
+        -webkit-transition: 0.3s;
+        -moz-transition: 0.3s;
+        -ms-transition: 0.3s;
+        -o-transition: 0.3s;
+        border-radius: 5px;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        -ms-border-radius: 5px;
+        -o-border-radius: 5px;
+      }
+    }
+    .empty-chat {
+      .mat-icon {
+        font-size: 20px;
+      }
+      background-color: #ffd279;
+      padding: 10px;
+      border-radius: 10px;
+      -webkit-border-radius: 10px;
+      -moz-border-radius: 10px;
+      -ms-border-radius: 10px;
+      -o-border-radius: 10px;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    .scroll-down {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      background-color: #000;
+      padding: 0 30px;
+      mat-icon {
+        width: 30px;
+        font-size: 30px;
+        color: #fff;
+      }
+      cursor: pointer;
+      transform: translateX(-50%);
+      -webkit-transform: translateX(-50%);
+      -moz-transform: translateX(-50%);
+      -ms-transform: translateX(-50%);
+      -o-transform: translateX(-50%);
+      border-radius: 10px;
+      -webkit-border-radius: 10px;
+      -moz-border-radius: 10px;
+      -ms-border-radius: 10px;
+      -o-border-radius: 10px;
+    }
+    .block {
+      font-size: 20px;
+      padding-top: 3px;
+    }
+  }
+  .send {
+    position: relative;
+    padding: 10px;
+    background-color: #e8f5e9;
+    margin: 0 20px;
+    textarea {
+      height: 100%;
+      background-color: #e8f5e9;
+      width: 100%;
+      color: #000;
+      caret-color: #000;
+      padding: 10px;
+      outline: none;
+      border: none;
+      font-weight: 500;
+      font-size: 15px;
+      resize: none;
+    }
+    .emojis {
+      position: absolute;
+      left: 50px;
+      bottom: 85px;
+    }
+    .emoji-button {
+      cursor: pointer;
+    }
+    .submit {
+      padding: 5.5px;
+      cursor: pointer;
+      background-color: #000;
+      border-radius: 10px;
+      -webkit-border-radius: 10px;
+      -moz-border-radius: 10px;
+      -ms-border-radius: 10px;
+      -o-border-radius: 10px;
+    }
+    .edit {
+      cursor: pointer;
+    }
+    border-radius: 20px;
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
+  }
+}

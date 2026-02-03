@@ -1,0 +1,31 @@
+<p-dialog
+  [modal]="true"
+  [(visible)]="visible"
+  [style]="{ width: '25rem' }"
+  draggable="false"
+  (onHide)="hideDialog()"
+>
+  @if(header == "Error Found") {
+  <div class="header d-flex align-items-center gap-2">
+    <img src="assets/icons/error.svg" alt="error-icon" />
+    <h6 class="error m-0">{{ header }}</h6>
+  </div>
+  } @else {
+  <div class="header d-flex align-items-center gap-2">
+    <img src="assets/icons/success.svg" alt="success-icon" />
+    <h6 class="success m-0">{{ header }}</h6>
+  </div>
+  }
+  <div>
+    <p class="black-color fs-14 mt-3">{{ message }}</p>
+  </div>
+  <div class="text-end mt-4">
+    @if(header == "Error Found") {
+    <button class="btn-cancel-style fs-14" (click)="hideDialog()">
+      Cancel
+    </button>
+    }@else {
+    <button class="btn-save-style fs-14" (click)="hideDialog()">Ok</button>
+    }
+  </div>
+</p-dialog>

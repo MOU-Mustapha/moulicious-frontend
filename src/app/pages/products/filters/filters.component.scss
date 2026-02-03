@@ -1,0 +1,54 @@
+@use "../../../../scss/variables" as *;
+
+.filters {
+  padding: 1rem;
+  border: 1px solid rgba(115, 115, 115, 0.162);
+  border-radius: 1rem;
+  -webkit-border-radius: 1rem;
+  -moz-border-radius: 1rem;
+  -ms-border-radius: 1rem;
+  -o-border-radius: 1rem;
+  .header {
+    background-color: #eee;
+    padding: 25px 0;
+    font-size: 22px;
+    border-radius: 10px;
+    -webkit-border-radius: 10px;
+    -moz-border-radius: 10px;
+    -ms-border-radius: 10px;
+    -o-border-radius: 10px;
+  }
+  .filter-section {
+    margin: 1rem 0rem;
+    padding: 1rem;
+    border: 1px solid rgba(115, 115, 115, 0.162);
+    border-radius: 1rem;
+    -webkit-border-radius: 1rem;
+    -moz-border-radius: 1rem;
+    -ms-border-radius: 1rem;
+    -o-border-radius: 1rem;
+    .select-check-container {
+      border-radius: 1rem;
+      -webkit-border-radius: 1rem;
+      -moz-border-radius: 1rem;
+      -ms-border-radius: 1rem;
+      -o-border-radius: 1rem;
+      max-height: 144px;
+      overflow-y: auto;
+    }
+    .mat-button-toggle-checked {
+      color: #fff !important;
+      background-color: $primary-color !important;
+    }
+    .filter-slider-container {
+      display: flex;
+      justify-content: center;
+      .filter-slider {
+        width: 90%;
+        margin: 0;
+        --mdc-slider-handle-color: #fff;
+        --mdc-slider-active-track-color: #2e7d32;
+      }
+    }
+  }
+}

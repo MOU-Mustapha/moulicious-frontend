@@ -1,0 +1,9 @@
+@for(start of [].constructor(rating); track $index) {
+<ng-container>
+  <mat-icon class="rating-star">star</mat-icon>
+</ng-container>
+} @for(start of [].constructor(5-rating); track $index) {
+<ng-container>
+  <mat-icon class="rating-star">star_border</mat-icon>
+</ng-container>
+}

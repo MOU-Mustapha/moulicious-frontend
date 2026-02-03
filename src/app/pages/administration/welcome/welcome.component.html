@@ -1,0 +1,23 @@
+<section
+  class="d-flex align-items-center justify-content-center h-100 text-center"
+>
+  <div>
+    <div class="mb-4 d-flex align-items-start justify-content-center">
+      <h1 @fadeDown>Welcome to</h1>
+      <img @fadeUp width="300px" src="assets/images/logo.png" alt="logo" />
+      <h1 @fadeDown>Dashboard</h1>
+    </div>
+    <div @fadeUp>
+      <p class="desc">
+        Manage your store with confidence and ease. From overseeing users and
+        products to tracking orders and analyzing performance, this powerful
+        control panel gives you everything you need to keep your e-commerce
+        platform running smoothly. Let’s build a better shopping experience —
+        together.
+      </p>
+      <a class="user-view d-block mt-5" [routerLink]="['/']">
+        Go to User View
+      </a>
+    </div>
+  </div>
+</section>

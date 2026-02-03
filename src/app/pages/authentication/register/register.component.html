@@ -1,0 +1,162 @@
+<section class="row align-items-center">
+  <div
+    data-aos="fade-left"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="col-lg-6"
+  >
+    <img src="assets/images/register.png" alt="login" />
+  </div>
+  <div
+    data-aos="fade-right"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="col-lg-6"
+  >
+    <div class="mb-5 ms-4">
+      <h2>Get Start Shopping</h2>
+      <p class="desc">
+        Welcome back to Moulicious! Create an account to get started.
+      </p>
+    </div>
+    <form [formGroup]="registerForm" autocomplete="off" (ngSubmit)="submit()">
+      <div class="row justify-content-center">
+        <div class="col-6 col-md-6 mb-4 input-width">
+          <div class="input-style">
+            <label for="name-input" class="fs-12 ms-1">Name *</label>
+            <input
+              autocomplete="off"
+              name="name"
+              id="name-input"
+              placeholder="Name"
+              formControlName="name"
+            />
+            <app-field-error
+              [displayError]="isFieldValid('name')"
+              [errorMsg]="'- Required field.'"
+            ></app-field-error>
+            <app-field-error
+              [displayError]="isFieldValid('name')"
+              [errorMsg]="'- Accepts maximum 50 characters.'"
+            ></app-field-error>
+          </div>
+        </div>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-6 col-md-6 mb-4 input-width">
+          <div class="input-style">
+            <label for="email-input" class="fs-12 ms-1">Email *</label>
+            <input
+              autocomplete="off"
+              name="email"
+              id="email-input"
+              placeholder="Email"
+              formControlName="email"
+            />
+            <app-field-error
+              [displayError]="isFieldValid('email')"
+              [errorMsg]="'- Required field.'"
+            ></app-field-error>
+            <app-field-error
+              [displayError]="isFieldValid('email')"
+              [errorMsg]="'- Invalid Email Address.'"
+            ></app-field-error>
+          </div>
+        </div>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-6 col-md-6 mb-4 input-width">
+          <div class="input-style">
+            <label for="password-input" class="fs-12 ms-1">Password *</label>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              autocomplete="off"
+              [autocomplete]="'new-password'"
+              name="password"
+              id="password-input"
+              placeholder="Password"
+              formControlName="password"
+            />
+            @if(showPassword && registerForm.controls['password'].value) {
+            <img
+              class="password-icon"
+              width="20px"
+              src="assets/icons/showPassword.svg"
+              alt="show-icon"
+              (click)="showPassword = !showPassword"
+            />
+            } @else if (!showPassword &&
+            registerForm.controls['password'].value) {
+            <img
+              class="password-icon"
+              width="20px"
+              src="assets/icons/hidePassword.svg"
+              alt="hide-icon"
+              (click)="showPassword = !showPassword"
+            />
+            }
+            <app-field-error
+              [displayError]="isFieldValid('password')"
+              [errorMsg]="'- Required field.'"
+            ></app-field-error>
+          </div>
+        </div>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-6 col-md-6 mb-4 input-width">
+          <div class="input-style">
+            <label for="cPassword-input" class="fs-12 ms-1"
+              >Confirm Password *</label
+            >
+            <input
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              [autocomplete]="'off'"
+              [autocomplete]="'new-password'"
+              name="cPassword"
+              id="cPassword-input"
+              placeholder="Confirm Password"
+              formControlName="confirmPassword"
+            />
+            @if(showConfirmPassword &&
+            registerForm.controls['confirmPassword'].value) {
+            <img
+              class="password-icon"
+              width="20px"
+              src="assets/icons/showPassword.svg"
+              alt="show-icon"
+              (click)="showConfirmPassword = !showConfirmPassword"
+            />
+            } @else if (!showConfirmPassword &&
+            registerForm.controls['confirmPassword'].value) {
+            <img
+              class="password-icon"
+              width="20px"
+              src="assets/icons/hidePassword.svg"
+              alt="hide-icon"
+              (click)="showConfirmPassword = !showConfirmPassword"
+            />
+            }
+            <app-field-error
+              [displayError]="isFieldValid('confirmPassword')"
+              [errorMsg]="'- Required field.'"
+            ></app-field-error>
+            <app-field-error
+              [displayError]="registerForm.errors?.['fieldsDoNotMatch'] && registerForm.controls['confirmPassword'].value && registerForm.controls['password'].value"
+              [errorMsg]="'- Password and confirm password do not match.'"
+            ></app-field-error>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-center mt-2">
+        <div>
+          <button class="btn-save-style fs-14 me-3" type="submit">
+            Submit
+          </button>
+          <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

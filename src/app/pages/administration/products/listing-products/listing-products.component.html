@@ -1,0 +1,907 @@
+@if(products && categories) {
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-4"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="50px" src="assets/icons/listing.svg" alt="list" />
+      <h3 class="m-0">Products List</h3>
+    </div>
+    <div>
+      @if(facade.permissionsService.hasPermission(['Admin', 'Maker',
+      'Checker'])) {
+      <button (click)="exportTable()" class="btn-save-style fs-14 me-3">
+        <span class="me-2">Export</span>
+        <img src="assets/icons/export.svg" alt="export" />
+      </button>
+      } @if(facade.permissionsService.hasPermission(['Admin', 'Maker'])) {
+      <a [routerLink]="['/administration/products/add-product']">
+        <button class="btn-save-style fs-14 me-3">Create New Product</button>
+      </a>
+      }
+    </div>
+  </div>
+  <div
+    data-aos="fade-left"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="mb-4 d-flex align-items-center gap-3"
+  >
+    <div
+      [class.active-draft]="filterOptions.status == statusEnum.draft"
+      (click)="filterWithStatus(statusEnum.draft)"
+      class="cursor-pointer d-flex align-items-center gap-1 filter-status"
+    >
+      <img class="original" src="assets/icons/draft.svg" alt="draft" />
+      <img class="active" src="assets/icons/draftActive.svg" alt="draft" />
+      <p class="m-0">Draft</p>
+    </div>
+    <div
+      [class.active-pending]="
+        filterOptions.status == statusEnum.pendingForReview
+      "
+      (click)="filterWithStatus(statusEnum.pendingForReview)"
+      class="cursor-pointer d-flex align-items-center gap-1 filter-status"
+    >
+      <img class="original" src="assets/icons/pending.svg" alt="pending" />
+      <img class="active" src="assets/icons/pendingActive.svg" alt="pending" />
+      <p class="m-0">Pending For Review</p>
+    </div>
+    <div
+      [class.active-approved]="filterOptions.status == statusEnum.approved"
+      (click)="filterWithStatus(statusEnum.approved)"
+      class="cursor-pointer d-flex align-items-center gap-1 filter-status"
+    >
+      <img class="original" src="assets/icons/approved.svg" alt="approved" />
+      <img
+        class="active"
+        src="assets/icons/approvedActive.svg"
+        alt="approved"
+      />
+      <p class="m-0">Approved</p>
+    </div>
+    <div
+      [class.active-rejected]="filterOptions.status == statusEnum.rejected"
+      (click)="filterWithStatus(statusEnum.rejected)"
+      class="cursor-pointer d-flex align-items-center gap-1 filter-status"
+    >
+      <img class="original" src="assets/icons/rejected.svg" alt="rejected" />
+      <img
+        class="active"
+        src="assets/icons/rejectedActive.svg"
+        alt="rejected"
+      />
+      <p class="m-0">Rejected</p>
+    </div>
+  </div>
+  <div
+    data-aos="fade-right"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="row mb-3 align-items-center row-gap-3"
+  >
+    <div class="col-6 col-md-3">
+      <div class="input-style">
+        <input
+          autocomplete="off"
+          name="name"
+          id="name"
+          placeholder="Name or Description"
+          [(ngModel)]="this.filterOptions.searchKey"
+        />
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="dropdown">
+        <p-select
+          inputId="roles"
+          [options]="categories"
+          optionLabel="name"
+          optionValue="id"
+          [filter]="true"
+          [showClear]="true"
+          placeholder="Category"
+          emptyFilterMessage="No Results Found"
+          emptyMessage="No Records Found"
+          [(ngModel)]="selectedCategoryId"
+          appendTo="body"
+        />
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="dropdown">
+        <p-select
+          inputId="brand"
+          [options]="brands"
+          optionLabel="name"
+          optionValue="id"
+          [filter]="true"
+          [showClear]="true"
+          placeholder="Brand"
+          emptyFilterMessage="No Results Found"
+          emptyMessage="No Records Found"
+          [(ngModel)]="selectedBrandId"
+          appendTo="body"
+        />
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div>
+        <img
+          (click)="search()"
+          class="cursor-pointer"
+          width="45px"
+          src="assets/icons/search.svg"
+          alt="search"
+        />
+        <img
+          (click)="reset()"
+          class="cursor-pointer"
+          width="45px"
+          src="assets/icons/search-reset.svg"
+          alt="search"
+        />
+      </div>
+    </div>
+  </div>
+  <div
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="table-container"
+  >
+    @if(products.length > 0) {
+    <p-table [value]="products" [tableStyle]="{ 'min-width': '100%' }">
+      <ng-template #header>
+        <tr>
+          <th style="min-width: 100px" id="id">
+            <span>Id</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true && filterOptions.orderBy != 'Id')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Id', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true && filterOptions.orderBy == 'Id'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Id', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false && filterOptions.orderBy != 'Id')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Id', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false && filterOptions.orderBy == 'Id'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Id', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 300px" id="name">
+            <span>Name</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true && filterOptions.orderBy != 'Name')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Name', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true && filterOptions.orderBy == 'Name'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Name', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'Name')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Name', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false && filterOptions.orderBy == 'Name'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Name', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 200px" id="category">
+            <span>Category Name</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'Category')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Category', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true &&
+                  filterOptions.orderBy == 'Category'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Category', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'Category')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Category', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false &&
+                  filterOptions.orderBy == 'Category'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Category', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 200px" id="brand">
+            <span>Brand Name</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'Brand')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Brand', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true && filterOptions.orderBy == 'Brand'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Brand', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'Brand')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Brand', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false && filterOptions.orderBy == 'Brand'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Brand', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 150px" id="original-price">
+            <span>Original Price</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'OriginalPrice')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('OriginalPrice', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true &&
+                  filterOptions.orderBy == 'OriginalPrice'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('OriginalPrice', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'OriginalPrice')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('OriginalPrice', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false &&
+                  filterOptions.orderBy == 'OriginalPrice'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('OriginalPrice', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 150px" id="new-price">
+            <span>New Price</span>
+          </th>
+          <th style="min-width: 100px" id="discount">
+            <span>Is On Discount</span>
+          </th>
+          <th style="min-width: 100px" id="rating">
+            <span>Average Rating</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'AverageRating')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('AverageRating', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true &&
+                  filterOptions.orderBy == 'AverageRating'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('AverageRating', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'AverageRating')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('AverageRating', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false &&
+                  filterOptions.orderBy == 'AverageRating'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('AverageRating', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 100px" id="reviews">
+            <span>Total Reviews</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'TotalReviews')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('TotalReviews', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true &&
+                  filterOptions.orderBy == 'TotalReviews'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('TotalReviews', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'TotalReviews')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('TotalReviews', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false &&
+                  filterOptions.orderBy == 'TotalReviews'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('TotalReviews', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 100px" id="inStock">
+            <span>In Stock</span>
+          </th>
+          <th style="min-width: 150px" id="createdBy">
+            <span>Created By</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true && filterOptions.orderBy != 'User')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('User', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true && filterOptions.orderBy == 'User'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('User', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'User')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('User', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false && filterOptions.orderBy == 'User'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('User', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 200px" id="modifiedDate">
+            <span>Modified Date</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'ModifiedDate')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('ModifiedDate', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true &&
+                  filterOptions.orderBy == 'ModifiedDate'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('ModifiedDate', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'ModifiedDate')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('ModifiedDate', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false &&
+                  filterOptions.orderBy == 'ModifiedDate'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('ModifiedDate', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 100px" id="status">
+            <span>Status</span>
+            <span class="ms-2">
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == false ||
+                  (filterOptions.asc == true &&
+                    filterOptions.orderBy != 'Status')
+                "
+                src="assets/icons/sortingUp.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Status', true)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == true && filterOptions.orderBy == 'Status'
+                "
+                src="assets/icons/sortingUpActive.svg"
+                alt="ascending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Status', true)"
+              />
+              <img
+                *ngIf="
+                  (filterOptions.asc == null && !filterOptions.orderBy) ||
+                  filterOptions.asc == true ||
+                  (filterOptions.asc == false &&
+                    filterOptions.orderBy != 'Status')
+                "
+                src="assets/icons/sortingDown.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Status', false)"
+              />
+              <img
+                *ngIf="
+                  filterOptions.asc == false &&
+                  filterOptions.orderBy == 'Status'
+                "
+                src="assets/icons/sortingDownActive.svg"
+                alt="descending-icon"
+                class="cursor-pointer d-inline"
+                width="10px"
+                (click)="sortingHead('Status', false)"
+              />
+            </span>
+          </th>
+          <th style="min-width: 100px" id="options"></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-product>
+        <tr>
+          <td style="min-width: 100px">
+            <div>
+              {{ product.id }}
+            </div>
+          </td>
+          <td style="min-width: 300px">
+            <div>
+              {{ product.name }}
+            </div>
+          </td>
+          <td style="min-width: 200px">
+            <div>
+              {{ product.categoryName }}
+            </div>
+          </td>
+          <td style="min-width: 200px">
+            <div>
+              {{ product.brandName }}
+            </div>
+          </td>
+          <td style="min-width: 150px">
+            <div>
+              {{ product.originalPrice | currency : "EGP " }}
+            </div>
+          </td>
+          <td style="min-width: 150px">
+            <div>
+              {{ product.newPrice | currency : "EGP " }}
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div>
+              @if(product.isOnDiscount) {
+              <mat-icon class="check">check</mat-icon>
+              }@else {
+              <mat-icon class="uncheck">close</mat-icon>
+              }
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div>
+              {{ product.averageRating.toFixed(2) }}
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div>
+              {{ product.totalReviews }}
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div>
+              @if(product.inStock) {
+              <mat-icon class="check">check</mat-icon>
+              }@else {
+              <mat-icon class="uncheck">close</mat-icon>
+              }
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div>
+              {{ product.userName }}
+            </div>
+          </td>
+          <td style="min-width: 200px">
+            <div>
+              {{ product.modifiedDate | date : "d MMMM y" }}
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div>
+              @if(product.status == statusEnum.draft) {
+              <img
+                src="assets/icons/draft.svg"
+                alt="draft"
+                pInputText
+                pTooltip="Draft"
+                tooltipPosition="top"
+                tooltipStyleClass="top-tooltip"
+              />
+              }@else if(product.status == statusEnum.pendingForReview) {
+              <img
+                src="assets/icons/pending.svg"
+                alt="pending"
+                pInputText
+                pTooltip="Pending For Review"
+                tooltipPosition="top"
+                tooltipStyleClass="top-tooltip"
+              />
+              }@else if(product.status == statusEnum.approved) {
+              <img
+                src="assets/icons/approved.svg"
+                alt="approved"
+                pInputText
+                pTooltip="Approved"
+                tooltipPosition="top"
+                tooltipStyleClass="top-tooltip"
+              />
+              }@else if(product.status == statusEnum.rejected) {
+              <img
+                src="assets/icons/rejected.svg"
+                alt="rejected"
+                pInputText
+                pTooltip="Rejected"
+                tooltipPosition="top"
+                tooltipStyleClass="top-tooltip"
+              />
+              }
+            </div>
+          </td>
+          <td style="min-width: 100px">
+            <div class="d-flex justify-content-center">
+              <p-popover [styleClass]="'action-menu-panel'" #actionMenu>
+                <div class="actions d-flex flex-column" #actionDiv>
+                  <div class="action">
+                    <a
+                      [routerLink]="['/administration/products/view-product']"
+                      [queryParams]="{ productId: product.id }"
+                    >
+                      <button>View Details</button>
+                    </a>
+                  </div>
+                  <div
+                    *ngIf="
+                      facade.permissionsService.hasPermission([
+                        'Admin',
+                        'Maker'
+                      ]) && product.status != statusEnum.pendingForReview
+                    "
+                    class="action"
+                  >
+                    <a
+                      [routerLink]="['/administration/products/update-product']"
+                      [queryParams]="{ productId: product.id }"
+                    >
+                      <button>Edit</button>
+                    </a>
+                  </div>
+                  <div
+                    *ngIf="
+                      facade.permissionsService.hasPermission([
+                        'Admin',
+                        'Maker'
+                      ]) && product.status == statusEnum.draft
+                    "
+                    class="action"
+                  >
+                    <button
+                      (click)="
+                        actionMenu.toggle($event); submitForReview(product.id)
+                      "
+                    >
+                      Submit For Review
+                    </button>
+                  </div>
+                  <div
+                    *ngIf="
+                      facade.permissionsService.hasPermission(['Checker']) &&
+                      product.status == statusEnum.pendingForReview
+                    "
+                    class="action"
+                  >
+                    <a
+                      [routerLink]="['/administration/products/review-product']"
+                      [queryParams]="{ productId: product.id }"
+                    >
+                      <button>Review</button>
+                    </a>
+                  </div>
+                  <div
+                    *ngIf="
+                      facade.permissionsService.hasPermission([
+                        'Admin',
+                        'Maker'
+                      ]) && product.status != statusEnum.pendingForReview
+                    "
+                    class="action action-delete"
+                  >
+                    <button
+                      (click)="
+                        actionMenu.toggle($event); showConfirmDialog(product)
+                      "
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </p-popover>
+              <img
+                [ngClass]="{ 'd-none': actionDiv.children.length === 0 }"
+                (click)="actionMenu.toggle($event)"
+                class="action-menu"
+                src="assets/icons/actionMenuIcon.svg"
+                alt="action-icon"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    }@else {
+    <div class="d-flex flex-column align-items-center mt-5">
+      <img src="assets/icons/noData.svg" alt="NoData" />
+      <p class="fs-20">No products found.</p>
+    </div>
+    }
+  </div>
+  <div class="d-flex justify-content-end">
+    <app-pagination
+      [totalCount]="productsCount"
+      [currentPage]="this.filterOptions.pageNumber"
+      [pageSize]="this.filterOptions.pageSize"
+      (pageChanged)="onPageChange($event)"
+    />
+  </div>
+</section>
+}
+<app-confirm-dialog [message]="deleteMessage" (onConfirm)="deleteProduct()" />

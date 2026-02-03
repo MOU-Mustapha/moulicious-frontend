@@ -1,0 +1,486 @@
+@if(productDetails && brands && categories) {
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-5"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="45px" src="assets/icons/update.svg" alt="list" />
+      <h3 class="m-0">Update Product</h3>
+    </div>
+    <div>
+      @if(productDetails.status == statusEnum.draft) {
+      <img
+        width="60px"
+        src="assets/icons/draft.svg"
+        alt="draft"
+        pInputText
+        pTooltip="Draft"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(productDetails.status == statusEnum.approved) {
+      <img
+        width="60px"
+        src="assets/icons/approved.svg"
+        alt="approved"
+        pInputText
+        pTooltip="Approved"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else if(productDetails.status == statusEnum.rejected) {
+      <img
+        width="60px"
+        src="assets/icons/rejected.svg"
+        alt="rejected"
+        pInputText
+        pTooltip="Rejected"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }
+    </div>
+  </div>
+  <form
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    autocomplete="off"
+    [formGroup]="productForm"
+    (ngSubmit)="submit()"
+  >
+    <div class="row">
+      <div class="col-12 col-md-6 mb-4">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            productDetails.nameComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.nameComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="name" class="fs-12 ms-1">Name *</label>
+          <input
+            autocomplete="off"
+            name="name"
+            id="name"
+            placeholder="Name"
+            formControlName="name"
+          />
+          @if(productDetails.nameComments.length > 0) {
+          <div
+            class="comment"
+            (click)="showReview('Field: Name', productDetails.nameComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+          <app-field-error
+            [displayError]="isFieldValid('name')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+          <app-field-error
+            [displayError]="isFieldValid('name')"
+            [errorMsg]="'- Maximum Length 50 characters.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4">
+        <div class="input-style">
+          <label for="image" class="fs-12 ms-1">Image *</label>
+          @if(productDetails.imageComments.length > 0) {
+          <div
+            class="comment-image"
+            (click)="showReview('Field: Image', productDetails.imageComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+        </div>
+        <div
+          class="image-upload"
+          [class.uploaded]="uploadedFile && imageToPreview"
+        >
+          <input
+            #imageInput
+            (change)="onChangeInput($event)"
+            type="file"
+            class="upload-input"
+            id="image"
+          />
+          <p class="m-0 title">{{ uploadedFile ? "Uploaded" : "Upload" }}</p>
+        </div>
+        <app-field-error
+          [displayError]="showImageError"
+          [errorMsg]="'- Required field.'"
+        ></app-field-error>
+        @if(uploadedFile && imageToPreview) {
+        <div
+          data-aos="fade-down"
+          data-aos-delay="100"
+          data-aos-duration="500"
+          class="d-flex justify-content-end mt-4"
+        >
+          <div
+            class="preview-image w-100"
+            [class.hasCommentsRejected]="
+              productDetails.imageComments.length > 0 &&
+              productDetails.status == statusEnum.rejected
+            "
+            [class.hasCommentsApproved]="
+              productDetails.imageComments.length > 0 &&
+              productDetails.status != statusEnum.rejected
+            "
+          >
+            <img [src]="imageToPreview" alt="product" />
+            <button
+              (click)="removeImage()"
+              class="remove-image"
+              mat-icon-button
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+      <div class="col-12 mb-4">
+        <div class="input-style">
+          <label for="desc" class="fs-12 ms-1">Description *</label>
+          <div
+            class="textarea-container"
+            [class.hasCommentsRejected]="
+              productDetails.descriptionComments.length > 0 &&
+              productDetails.status == statusEnum.rejected
+            "
+            [class.hasCommentsApproved]="
+              productDetails.descriptionComments.length > 0 &&
+              productDetails.status != statusEnum.rejected
+            "
+          >
+            <textarea
+              class="notes-textarea"
+              name="desc"
+              id="desc"
+              placeholder="Description"
+              formControlName="description"
+            ></textarea>
+            @if(productDetails.descriptionComments.length > 0) {
+            <div
+              class="comment"
+              (click)="
+                showReview(
+                  'Field: Description',
+                  productDetails.descriptionComments
+                )
+              "
+            >
+              <img src="assets/icons/comment.svg" alt="comment" />
+            </div>
+            }
+          </div>
+          <app-field-error
+            [displayError]="isFieldValid('description')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+          <app-field-error
+            [displayError]="isFieldValid('description')"
+            [errorMsg]="'- Maximum Length 250 characters.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            productDetails.priceComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.priceComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="price" class="fs-12 ms-1">Price *</label>
+          <input
+            type="number"
+            autocomplete="off"
+            name="price"
+            id="price"
+            placeholder="Price"
+            formControlName="originalPrice"
+          />
+          @if(productDetails.nameComments.length > 0) {
+          <div
+            class="comment"
+            (click)="showReview('Field: Price', productDetails.priceComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+          <app-field-error
+            [displayError]="isFieldValid('originalPrice')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            productDetails.discountPercentageComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.discountPercentageComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="discount-percentage" class="fs-12 ms-1"
+            >Discount Percentage</label
+          >
+          <input
+            type="number"
+            autocomplete="off"
+            name="discount-percentage"
+            id="discount-percentage"
+            placeholder="Discount Percentage"
+            formControlName="discountPercentage"
+          />
+          @if(productDetails.discountPercentageComments.length > 0) {
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Discount Percentage',
+                productDetails.discountPercentageComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            productDetails.discountAmountComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.discountAmountComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="discount-amount" class="fs-12 ms-1"
+            >Discount Amount</label
+          >
+          <input
+            type="number"
+            autocomplete="off"
+            name="discount-amount"
+            id="discount-amount"
+            placeholder="Discount Amount"
+            formControlName="discountAmount"
+          />
+          @if(productDetails.discountAmountComments.length > 0) {
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Discount Amount',
+                productDetails.discountAmountComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4 mt-input">
+        <div
+          class="input-style"
+          [class.hasCommentsRejected]="
+            productDetails.stockQuantityComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.stockQuantityComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="quantity" class="fs-12 ms-1">Stock Quantity *</label>
+          <input
+            type="number"
+            autocomplete="off"
+            name="quantity"
+            id="quantity"
+            placeholder="Stock Quantity"
+            formControlName="stockQuantity"
+          />
+          @if(productDetails.stockQuantityComments.length > 0) {
+          <div
+            class="comment"
+            (click)="
+              showReview(
+                'Field: Stock Quantity',
+                productDetails.stockQuantityComments
+              )
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+          <app-field-error
+            [displayError]="isFieldValid('stockQuantity')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 mb-4">
+        <div
+          class="dropdown"
+          [class.hasCommentsRejected]="
+            productDetails.categoryComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.categoryComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="categories" class="fs-12 ms-1">Category *</label>
+          <p-select
+            inputId="categories"
+            [options]="categories"
+            optionLabel="name"
+            optionValue="id"
+            [filter]="true"
+            [showClear]="true"
+            placeholder="Select"
+            emptyFilterMessage="No Results Found"
+            emptyMessage="No Records Found"
+            formControlName="categoryId"
+          />
+          @if(productDetails.categoryComments.length > 0) {
+          <div
+            class="comment"
+            (click)="
+              showReview('Field: Category', productDetails.categoryComments)
+            "
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+          <app-field-error
+            [displayError]="isFieldValid('categoryId')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div
+          class="dropdown"
+          [class.hasCommentsRejected]="
+            productDetails.brandComments.length > 0 &&
+            productDetails.status == statusEnum.rejected
+          "
+          [class.hasCommentsApproved]="
+            productDetails.brandComments.length > 0 &&
+            productDetails.status != statusEnum.rejected
+          "
+        >
+          <label for="brands" class="fs-12 ms-1">Brand *</label>
+          <p-select
+            inputId="brands"
+            [options]="brands"
+            optionLabel="name"
+            optionValue="id"
+            [filter]="true"
+            [showClear]="true"
+            placeholder="Select"
+            emptyFilterMessage="No Results Found"
+            emptyMessage="No Records Found"
+            formControlName="brandId"
+          />
+          @if(productDetails.categoryComments.length > 0) {
+          <div
+            class="comment"
+            (click)="showReview('Field: Brand', productDetails.brandComments)"
+          >
+            <img src="assets/icons/comment.svg" alt="comment" />
+          </div>
+          }
+          <app-field-error
+            [displayError]="isFieldValid('brandId')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+        </div>
+      </div>
+    </div>
+    @if(productDetails.status == statusEnum.rejected &&
+    productDetails.overallComment) {
+    <div class="review-section mt-5 p-3">
+      <h5 class="mb-3">Rejection Reason</h5>
+      <div class="input-style mt-3">
+        <div class="textarea-container">
+          <textarea
+            class="notes-textarea"
+            name="overall"
+            id="overall"
+            placeholder="Add Your Overall Comment Here..."
+            [(ngModel)]="productDetails.overallComment"
+            [ngModelOptions]="{ standalone: true }"
+            disabled
+          ></textarea>
+        </div>
+      </div>
+    </div>
+    }
+    <div class="d-flex justify-content-end my-5">
+      <div>
+        <button class="btn-save-style fs-14 me-3">Update</button>
+        <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section class="details-banner">
+  <div class="top-stripe"></div>
+  <div class="row m-0">
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="20px" src="assets/icons/user.svg" alt="user" />
+        <span class="title">Created By:</span>
+        <span class="data">{{ productDetails.userName }}</span>
+      </p>
+    </div>
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="23px" src="assets/icons/modified.svg" alt="modified" />
+        <span class="title">Modified Date:</span>
+        <span class="data">{{
+          productDetails.modifiedDate | date : "d MMMM y, h:mm a"
+        }}</span>
+      </p>
+    </div>
+  </div>
+</section>
+}
+
+<app-review-dialog
+  [header]="headerToReview"
+  [showCommentSection]="false"
+  [previousComments]="previousComments"
+/>

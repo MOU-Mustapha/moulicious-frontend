@@ -1,0 +1,207 @@
+<header class="py-3">
+  <div class="row align-items-center">
+    <div class="col-xl-3 logo d-xl-block d-flex justify-content-center">
+      <a [routerLink]="['/']">
+        <img src="assets/images/logo.png" alt="app-logo" />
+      </a>
+    </div>
+    <div class="col-xl-9 mt-xl-0 mt-4 d-flex align-items-center gap-3">
+      <div class="row w-100">
+        <div class="col-9">
+          <form class="form-inline search-form">
+            <div class="input-style position-relative">
+              <input
+                #searchInput
+                autocomplete="off"
+                name="search"
+                [formControl]="searchControl"
+                placeholder="Search..."
+                (keyup)="onChange($event)"
+              />
+              <mat-icon
+                class="search-icon"
+                [class.colored]="searchControl.value"
+                >search</mat-icon
+              >
+            </div>
+            @if(showSearchResults) {
+            <div #searchContainer @fadeSearch class="search-results">
+              @if(searchLoading) {
+              <div
+                class="d-flex justify-content-center align-items-center loader-container"
+              >
+                <span class="loader"></span>
+              </div>
+              }@else { @for (product of searchResults; track product.id) {
+              <a
+                (click)="navigateToDetails(product.id)"
+                class="product d-flex align-items-center gap-3"
+              >
+                <div class="product-img">
+                  <img [src]="product.image" [alt]="product.name" />
+                </div>
+                <div class="flex-grow-1">
+                  <p class="category">{{ product.categoryName }}</p>
+                  <p class="name">{{ product.name }}</p>
+                  <p class="desc">{{ product.description }}</p>
+                </div>
+                <div
+                  class="price d-flex justify-content-between align-items-center"
+                >
+                  <span>
+                    {{ product.originalPrice | currency : "EGP " }}
+                  </span>
+                </div>
+              </a>
+              }@empty {
+              <div
+                class="d-flex justify-content-center align-items-center h-100"
+              >
+                <div class="d-flex flex-column align-items-center">
+                  <img src="assets/icons/noData.svg" alt="NoData" />
+                  <p class="fs-20">No Products Found.</p>
+                </div>
+              </div>
+              } }
+            </div>
+            }
+          </form>
+        </div>
+        @if(facade.authService.isLoggedIn()) {
+        <div class="col-3">
+          @if(facade.permissionsService.hasPermission(['User'])) {
+          <div
+            class="buttons pb-1 d-flex align-items-center gap-2 justify-content-end"
+          >
+            <button (click)="favoritePage()" mat-icon-button>
+              <mat-icon>favorite</mat-icon>
+            </button>
+            <button (click)="shoppingCartPage()" mat-icon-button>
+              <mat-icon>shopping_bag</mat-icon>
+            </button>
+          </div>
+          } @if(facade.permissionsService.hasPermission([ 'Admin', 'Checker',
+          'Maker' ])) {
+          <div
+            class="buttons pb-1 d-flex align-items-center gap-2 justify-content-end"
+          >
+            <button [routerLink]="['/administration']" mat-icon-button>
+              <mat-icon>settings</mat-icon>
+            </button>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</header>
+<section>
+  <div class="row mt-2">
+    <nav class="navbar navbar-expand navbar-light px-3 bg-white">
+      <button mat-flat-button [matMenuTriggerFor]="menu" class="menu-button">
+        <mat-icon>grid_view</mat-icon>
+        <p class="m-0 p-0 fs-16 text-white">Categories</p>
+      </button>
+      <mat-menu #menu="matMenu">
+        @for (category of categories; track $index) {
+        <a
+          [routerLink]="['/products-category']"
+          [queryParams]="{ categoryIds: category.id }"
+          mat-menu-item
+        >
+          <span>{{ category.name }}</span>
+        </a>
+        }@empty {
+        <p mat-menu-item>
+          <span>No categories yet.</span>
+        </p>
+        }
+      </mat-menu>
+      <div class="container-fluid">
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul
+            class="navbar-nav d-flex align-items-center justify-content-between w-100"
+          >
+            <div class="d-flex align-items-center">
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  [routerLink]="['/']"
+                  [routerLinkActive]="['router-link-active']"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  >Home</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  [routerLink]="['/products-advanced-search']"
+                  [routerLinkActive]="['router-link-active']"
+                  class="nav-link"
+                  aria-current="page"
+                  >Search</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  [routerLink]="['/about']"
+                  [routerLinkActive]="['router-link-active']"
+                  class="nav-link"
+                  aria-current="page"
+                  >About</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  [routerLink]="['/help']"
+                  [routerLinkActive]="['router-link-active']"
+                  class="nav-link"
+                  aria-current="page"
+                  >Help</a
+                >
+              </li>
+            </div>
+            <div class="d-flex align-items-center">
+              @if(!facade.authService.isLoggedIn()) {
+              <li class="nav-item">
+                <a
+                  [routerLink]="['/register']"
+                  [routerLinkActive]="['router-link-active']"
+                  class="nav-link"
+                  aria-current="page"
+                  >Register</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  [routerLink]="['/login']"
+                  [routerLinkActive]="['router-link-active']"
+                  class="nav-link"
+                  aria-current="page"
+                  >Login</a
+                >
+              </li>
+              } @if(facade.authService.isLoggedIn()) {
+              <li class="username">
+                Welcome {{ facade.authService.getUser().userName }}
+              </li>
+              <li class="nav-item ms-2">
+                <a
+                  [routerLink]="['/change-password']"
+                  [routerLinkActive]="['router-link-active']"
+                  class="nav-link"
+                  aria-current="page"
+                  >Change Password</a
+                >
+              </li>
+              <li class="nav-item">
+                <a class="nav-link cursor-pointer" (click)="logout()">Logout</a>
+              </li>
+              }
+            </div>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </div>
+</section>

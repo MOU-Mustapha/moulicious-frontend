@@ -1,0 +1,60 @@
+<mat-card class="product-card" appearance="outlined">
+  @if(product.isOnDiscount) {
+  <div class="ribbon">Discount</div>
+  }
+  <div class="product-img mb-2">
+    <img mat-card-image [src]="product.image" [alt]="product.name" />
+    <div class="icons d-flex justify-content-center align-items-center gap-2">
+      <a
+        [routerLink]="['/product-details']"
+        [queryParams]="{ productId: product.id }"
+      >
+        <button mat-icon-button>
+          <mat-icon>visibility</mat-icon>
+        </button>
+      </a>
+      <button (click)="addToFavorite()" mat-icon-button>
+        <mat-icon>favorite</mat-icon>
+      </button>
+    </div>
+  </div>
+  <mat-card-content>
+    <p class="category">
+      {{ product.categoryName }} - ( {{ product.brandName }} )
+    </p>
+    <p class="name">
+      {{ product.name }}
+    </p>
+    <div class="desc">
+      {{ product.description }}
+    </div>
+    <div class="rating mt-2 d-flex align-items-center gap-2">
+      <app-rating [rating]="product.averageRating" />
+      <div class="pb-1">
+        <span>
+          {{ product.averageRating.toFixed(2) || "0.0" }}
+        </span>
+        <span> ({{ product.totalReviews }} Reviews) </span>
+      </div>
+    </div>
+    <div class="price d-flex justify-content-between align-items-center mt-2">
+      <div>
+        <p [class.discount]="product.isOnDiscount">
+          {{ product.originalPrice | currency : "EGP " }}
+        </p>
+        @if(product.isOnDiscount) {
+        <p>
+          {{ product.newPrice | currency : "EGP " }}
+        </p>
+        }
+      </div>
+      @if(product.inStock) {
+      <button (click)="addToCart()" class="btn-save-style fs-14 me-3">
+        Add To Cart
+      </button>
+      }@else {
+      <span class="out-stock">Out Of Stock</span>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

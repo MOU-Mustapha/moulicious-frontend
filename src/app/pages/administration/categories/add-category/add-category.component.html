@@ -1,0 +1,135 @@
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-5"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="45px" src="assets/icons/add.svg" alt="list" />
+      <h3 class="m-0">Create New Category</h3>
+    </div>
+    <div>
+      @if(facade.authService.getUser().roleName == 'Admin') {
+      <img
+        width="60px"
+        src="assets/icons/approved.svg"
+        alt="approved"
+        pInputText
+        pTooltip="Approved"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }@else {
+      <img
+        width="60px"
+        src="assets/icons/draft.svg"
+        alt="draft"
+        pInputText
+        pTooltip="Draft"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+      }
+    </div>
+  </div>
+  <form
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    autocomplete="off"
+    [formGroup]="categoryForm"
+    (ngSubmit)="submit()"
+  >
+    <div class="row">
+      <div class="col-12 col-md-6">
+        <div class="input-style">
+          <label for="name" class="fs-12 ms-1">Name *</label>
+          <input
+            autocomplete="off"
+            name="name"
+            id="name"
+            placeholder="Name"
+            formControlName="name"
+          />
+          <app-field-error
+            [displayError]="isFieldValid('name')"
+            [errorMsg]="'- Required field.'"
+          ></app-field-error>
+          <app-field-error
+            [displayError]="isFieldValid('name')"
+            [errorMsg]="'- Maximum Length 50 characters.'"
+          ></app-field-error>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="input-style">
+          <label for="image" class="fs-12 ms-1">Image *</label>
+        </div>
+        <div
+          class="image-upload"
+          [class.uploaded]="uploadedFile && imageToPreview"
+        >
+          <input
+            #imageInput
+            (change)="onChangeInput($event)"
+            type="file"
+            class="upload-input"
+            id="image"
+          />
+          <p class="m-0 title">{{ uploadedFile ? "Uploaded" : "Upload" }}</p>
+        </div>
+        <app-field-error
+          [displayError]="showImageError"
+          [errorMsg]="'- Required field.'"
+        ></app-field-error>
+        @if(uploadedFile && imageToPreview) {
+        <div
+          data-aos="fade-down"
+          data-aos-delay="100"
+          data-aos-duration="500"
+          class="d-flex justify-content-end mt-4"
+        >
+          <div class="preview-image w-100">
+            <img [src]="imageToPreview" alt="category" />
+            <button
+              (click)="removeImage()"
+              class="remove-image"
+              mat-icon-button
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    <div class="d-flex justify-content-end my-5">
+      <div>
+        <button class="btn-save-style fs-14 me-3">Submit</button>
+        <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section class="details-banner">
+  <div class="top-stripe"></div>
+  <div class="row m-0">
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="20px" src="assets/icons/user.svg" alt="user" />
+        <span class="title">Current User:</span>
+        <span class="data">{{ facade.authService.getUser().userName }}</span>
+      </p>
+    </div>
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="23px" src="assets/icons/modified.svg" alt="modified" />
+        <span class="title">Current Date:</span>
+        <span class="data">{{ currentDate | date : "d MMMM y, h:mm a" }}</span>
+      </p>
+    </div>
+  </div>
+</section>

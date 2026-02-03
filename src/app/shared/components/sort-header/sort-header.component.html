@@ -1,0 +1,34 @@
+<div class="row align-items-center">
+  <span class="products-found col-5">{{ productsCount }} Products found</span>
+  <div class="sort-dropdown col-6 row">
+    <div class="col-6">
+      <mat-form-field appearance="outline" class="show-dropdown">
+        <mat-label>Show</mat-label>
+        <mat-select
+          (selectionChange)="itemsToShowChange($event)"
+          [(value)]="pageSize"
+        >
+          @for(option of showOptions ;track $index) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="col-6">
+      <mat-form-field appearance="outline" class="sort-dropdown">
+        <mat-label>Sort by</mat-label>
+        <mat-select
+          (selectionChange)="sortByChange($event)"
+          [(value)]="orderBy"
+        >
+          @for(option of sortOptions ;track $index) {
+          <mat-option [value]="option.label">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="col-1 pb-3">
+    <mat-icon class="cursor-pointer" (click)="resetFilters()">refresh</mat-icon>
+  </div>
+</div>

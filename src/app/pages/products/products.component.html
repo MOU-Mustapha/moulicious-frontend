@@ -1,0 +1,66 @@
+@if(products) {
+<div class="products">
+  <div class="row">
+    <div
+      data-aos="fade-left"
+      data-aos-delay="100"
+      data-aos-duration="500"
+      class="col-3"
+    >
+      <app-filters
+        [selectedCategoriesIds]="this.filterOptions.categoryIds || []"
+        [selectedBrandsIds]="this.filterOptions.brandIds || []"
+        [selectedStockType]="this.filterOptions.inStock!"
+        [selectedRatings]="this.filterOptions.ratings || []"
+        [minPrice]="0"
+        [maxPrice]="10000"
+        [selectedMinPrice]="this.filterOptions.minPrice || 0"
+        [selectedMaxPrice]="this.filterOptions.maxPrice || 10000"
+        (filtersChanged)="onChangeFilters($event)"
+      />
+    </div>
+    <div class="col-9">
+      <div class="row">
+        <div
+          data-aos="fade-down"
+          data-aos-delay="100"
+          data-aos-duration="500"
+          class="col-12"
+        >
+          <app-sort-header
+            [pageSize]="this.filterOptions.pageSize"
+            [orderBy]="this.filterOptions.orderLabel || 'Newest'"
+            [productsCount]="productsCount"
+            (sortHeaderChanges)="onSortingChange($event)"
+          />
+        </div>
+      </div>
+      <div class="row my-4 row-gap-4">
+        @for (product of products; track product.id) {
+        <div
+          data-aos="fade-up"
+          data-aos-delay="100"
+          data-aos-duration="500"
+          class="col-md-4"
+        >
+          <app-product-card [product]="product" />
+        </div>
+        }@empty {
+        <div class="d-flex flex-column align-items-center mt-5">
+          <img src="assets/icons/noData.svg" alt="NoData" />
+          <p class="fs-20">No Products Found.</p>
+        </div>
+        }
+      </div>
+      <div class="d-flex justify-content-center">
+        <app-pagination
+          [totalCount]="productsCount"
+          [currentPage]="this.filterOptions.pageNumber"
+          [pageSize]="this.filterOptions.pageSize"
+          (pageChanged)="onPageChange($event)"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+}

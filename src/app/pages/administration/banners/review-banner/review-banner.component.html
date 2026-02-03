@@ -1,0 +1,164 @@
+@if(bannerDetails) {
+<section>
+  <div
+    data-aos="fade-down"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="header d-flex align-items-center justify-content-between mb-5"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <img width="45px" src="assets/icons/review.svg" alt="list" />
+      <h3 class="m-0">Review Banner</h3>
+    </div>
+    <div>
+      <img
+        width="60px"
+        src="assets/icons/pending.svg"
+        alt="pending"
+        pInputText
+        pTooltip="Pending For Review"
+        tooltipPosition="left"
+        tooltipStyleClass="left-tooltip"
+      />
+    </div>
+  </div>
+  <div
+    data-aos="fade-up"
+    data-aos-delay="100"
+    data-aos-duration="500"
+    class="row"
+  >
+    <div class="col-12 col-md-6">
+      <div class="input-style">
+        <label for="image" class="fs-12 ms-1">Image *</label>
+        <div
+          class="comment-image"
+          (click)="
+            showReview(
+              'Field: Image',
+              'imageComment',
+              bannerDetails.imageComments
+            )
+          "
+        >
+          <img src="assets/icons/comment.svg" alt="comment" />
+        </div>
+      </div>
+      <div class="image-upload uploaded">
+        <p class="m-0 title">Uploaded</p>
+      </div>
+      <div
+        data-aos="fade-down"
+        data-aos-delay="100"
+        data-aos-duration="500"
+        class="d-flex justify-content-end mt-4"
+      >
+        <div
+          class="preview-image w-100"
+          [class.hasCommentsApproved]="bannerDetails.imageComments.length > 0"
+        >
+          <img [src]="bannerDetails.image" alt="brand" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="review-section mt-5 p-3">
+    <h5 class="mb-3">Decision</h5>
+    <div class="d-flex gap-4 mx-3">
+      <label class="radioLabel d-flex" #approveLabel
+        ><input
+          class="me-1"
+          type="radio"
+          name="check"
+          value="0"
+          (change)="onDecisionChange($event)"
+          [disabled]="disableApprove"
+        />
+        <span> Approve </span>
+      </label>
+      <label class="radioLabel d-flex" #rejectLabel
+        ><input
+          class="me-1"
+          #rejectRadio
+          type="radio"
+          name="check"
+          value="1"
+          (change)="onDecisionChange($event)"
+        />
+        <span> Reject </span>
+      </label>
+    </div>
+    <app-field-error
+      [displayError]="showDecisionError"
+      [errorMsg]="'- Please choose your decision'"
+    ></app-field-error>
+    @if(showOverallComment) {
+    <div class="input-style mt-3">
+      <div class="textarea-container">
+        <textarea
+          class="notes-textarea"
+          name="overall"
+          id="overall"
+          placeholder="Add Your Rejection Reason Here..."
+          [(ngModel)]="overallComment"
+          [ngModelOptions]="{ standalone: true }"
+          maxlength="250"
+          (input)="onChangeOverallComment()"
+        ></textarea>
+      </div>
+      <app-field-error
+        [displayError]="showOverallError"
+        [errorMsg]="'- Required Field'"
+      ></app-field-error>
+      <app-field-error
+        [displayError]="showOverallError"
+        [errorMsg]="'- Maximum Length 250 characters.'"
+      ></app-field-error>
+    </div>
+    }
+  </div>
+  <div class="d-flex justify-content-end my-5">
+    <div>
+      <button class="btn-save-style fs-14 me-3" (click)="SubmitReview()">
+        Submit
+      </button>
+      <button class="btn-cancel-style fs-14" (click)="cancel($event)">
+        Cancel
+      </button>
+    </div>
+  </div>
+</section>
+<section class="details-banner">
+  <div class="top-stripe"></div>
+  <div class="row m-0">
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="20px" src="assets/icons/user.svg" alt="user" />
+        <span class="title">Created By:</span>
+        <span class="data">{{ bannerDetails.userName }}</span>
+      </p>
+    </div>
+    <div class="col-6">
+      <p class="m-0 d-flex align-items-center justify-content-center gap-1">
+        <img width="23px" src="assets/icons/modified.svg" alt="modified" />
+        <span class="title">Modified Date:</span>
+        <span class="data">{{
+          bannerDetails.modifiedDate | date : "d MMMM y, h:mm a"
+        }}</span>
+      </p>
+    </div>
+  </div>
+</section>
+}
+
+<app-review-dialog
+  [showCommentSection]="true"
+  [header]="headerToReview"
+  [data]="
+    reviewForm.controls[selectedInput]
+      ? reviewForm.controls[selectedInput].value
+      : null
+  "
+  [previousComments]="previousComments"
+  (onComment)="onSubmitComment($event)"
+/>
